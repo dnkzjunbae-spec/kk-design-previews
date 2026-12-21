@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Plan Audio Fix — Design Preview (#289)</title>
+  <title>Plan Audio UI Options — Design Lab (#289)</title>
   <style>
     :root {
       --bg: #0f1416;
@@ -16,6 +16,7 @@
       --badge-bg: rgba(77, 208, 225, 0.14);
       --danger: #ef4444;
       --success: #10b981;
+      --warn: #f59e0b;
     }
     @media (prefers-color-scheme: light) {
       :root {
@@ -39,16 +40,16 @@
       color: var(--fg);
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
-      padding: 20px 16px 40px;
+      padding: 18px 16px 40px;
     }
 
     body.is-embed {
-      padding: 12px;
+      padding: 10px;
       background: transparent;
     }
 
     .container {
-      max-width: 1240px;
+      max-width: 1260px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -59,7 +60,7 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 18px 20px;
+      padding: 16px 20px;
     }
 
     .header-row {
@@ -67,7 +68,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
 
     .eyebrow-row {
@@ -112,35 +113,8 @@
       font-size: 13.5px;
       line-height: 1.5;
       color: var(--muted);
-      max-width: 740px;
+      max-width: 780px;
     }
-
-    .lede code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      padding: 1px 5px;
-      border-radius: 5px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--fg);
-    }
-
-    .stats-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .stat-chip {
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      font-size: 12px;
-    }
-
-    .stat-chip .k { color: var(--muted); }
-    .stat-chip .v { font-weight: 700; color: var(--fg); margin-top: 2px; }
 
     .toolbar {
       background: var(--card);
@@ -171,11 +145,10 @@
       font-size: 12px;
       font-weight: 700;
       color: var(--muted);
-      margin-right: 2px;
     }
 
     .ctrl-btn {
-      padding: 7px 12px;
+      padding: 6px 11px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--bg);
@@ -183,7 +156,7 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+      transition: background 140ms ease, color 140ms ease;
     }
 
     .ctrl-btn.is-active {
@@ -226,9 +199,22 @@
       color: var(--accent-fg);
     }
 
-    .mobile-view-tabs {
+    .variant-select {
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Responsive focus tabs on narrow screens */
+    .narrow-tabs {
       display: none;
-      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .compare-grid {
@@ -254,7 +240,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 0 4px;
+      padding: 0 2px;
     }
 
     .col-title {
@@ -270,9 +256,18 @@
       height: 10px;
       border-radius: 999px;
       display: inline-block;
+      flex-shrink: 0;
     }
-    .dot-bug { background: var(--danger); }
-    .dot-fix { background: var(--success); }
+
+    .rec-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
 
     .notes-card {
       width: 100%;
@@ -292,9 +287,20 @@
     .notes-card .heading {
       font-weight: 700;
       color: var(--fg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .notes-card strong {
+    .notes-card strong { color: var(--fg); }
+    .notes-card code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
       color: var(--fg);
     }
 
@@ -302,11 +308,15 @@
       .compare-grid {
         grid-template-columns: 1fr;
       }
-      .mobile-view-tabs {
+      .narrow-tabs {
         display: flex;
       }
-      .compare-grid[data-mobile-view="after"] .col-before { display: none; }
-      .compare-grid[data-mobile-view="before"] .col-after { display: none; }
+      .desktop-compare-row {
+        display: none !important;
+      }
+      .compare-grid[data-narrow-mode="single"] .col-right {
+        display: none;
+      }
     }
 
     /* Simulated phone palette tokens scoped ONLY to .phone-screen */
@@ -327,9 +337,11 @@
       --app-rail-track: rgba(77, 208, 225, 0.20);
       --app-rail-tick: rgba(77, 208, 225, 0.45);
       --app-verse-num: #80D8D6;
+      --app-verse-badge-bg: rgba(77, 208, 225, 0.18);
       --app-footnote-bg: #383230;
       --app-shadow: rgba(0, 0, 0, 0.30);
       --app-error: #BA1A1A;
+      --app-timeline-glow: rgba(77, 208, 225, 0.18);
     }
 
     .phone-screen.app-light {
@@ -349,9 +361,11 @@
       --app-rail-track: rgba(42, 110, 136, 0.16);
       --app-rail-tick: rgba(42, 110, 136, 0.36);
       --app-verse-num: #2A6E88;
+      --app-verse-badge-bg: rgba(27, 79, 99, 0.12);
       --app-footnote-bg: #E7F2F7;
       --app-shadow: rgba(18, 48, 58, 0.08);
       --app-error: #BA1A1A;
+      --app-timeline-glow: rgba(27, 79, 99, 0.18);
     }
 
     .phone-shell {
@@ -452,9 +466,7 @@
     }
     .phone-screen.app-light .eq-bar { background: var(--app-primary); }
 
-    @keyframes kk-spin {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes kk-spin { to { transform: rotate(360deg); } }
     .spinner {
       border-radius: 9999px;
       border-style: solid;
@@ -474,13 +486,6 @@
       border-radius: 2px;
       background: var(--app-primary);
       animation: kk-rail-shimmer 1.15s linear infinite;
-    }
-
-    .guide-layer {
-      pointer-events: none;
-      position: absolute;
-      inset: 0;
-      z-index: 40;
     }
 
     .snackbar {
@@ -512,19 +517,37 @@
       border-radius: 6px;
     }
 
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--success);
-      display: inline-block;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    .verse-row {
+      position: relative;
+      padding: 8px 0;
+      font-size: 17px;
+      line-height: 1.62;
+      color: var(--app-text);
+      transition: opacity 220ms ease;
+    }
+
+    .scroll-fade-top {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 14px;
+      background: linear-gradient(180deg, var(--app-surface) 0%, rgba(0, 0, 0, 0) 100%);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .guide-layer {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 40;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- Top Header (hidden in ?embed=1 mode) -->
+    <!-- Top Header -->
     <header id="standalone-header" class="panel-box">
       <div class="header-row">
         <div>
@@ -533,39 +556,59 @@
             <span class="meta-text">·</span>
             <a class="badge-primary" href="https://trello.com/c/rCYxPRUC/289-audio-big-fix-on-plans" target="_blank" rel="noopener">Trello #289</a>
             <a class="back-link" href="https://github.com/kielikitap/kieli-kitap-app/pull/132" target="_blank" rel="noopener">PR #132 ↗</a>
-            <span class="meta-text">· PlanDayScreen · 3-Stage Audio UI</span>
+            <span class="meta-text">· Left-Side Layout &amp; Audio UI Comparison Lab</span>
           </div>
-          <h1>Audio Playing UI &amp; Layout Fix on Reading Plans — Before vs. After</h1>
+          <h1>Reading Plan Audio UI — Design Options Comparison</h1>
           <p class="lede">
-            Live interactive simulation of all reading-plan audio states (<strong>Idle</strong>, <strong>0 ms Loading</strong>, <strong>Playing — Collapsed</strong>, <strong>Playing — Expanded</strong>, <strong>Paused</strong>, <strong>Error</strong>) with animated equalizer, advancing verse highlight bar, and draggable right-edge scrubbing rail.
+            Compare solutions to the left-side triple-cyan-line clash (stage timeline + active-verse gutter line + right audio rail). Interact directly inside any phone: toggle the top audio pill, expand step drawers, switch steps, or drag the right-edge cyan scrubber.
           </p>
-        </div>
-
-        <div class="stats-row">
-          <div class="stat-chip">
-            <div class="k">Stage 2 Drawer</div>
-            <div class="v">Hoisted above Stack</div>
-          </div>
-          <div class="stat-chip">
-            <div class="k">Active Verse Gutter</div>
-            <div class="v">48px → 56px</div>
-          </div>
-          <div class="stat-chip">
-            <div class="k">Playback Simulation</div>
-            <div class="v" id="live-status-chip"><span class="live-dot"></span> Playing live</div>
-          </div>
         </div>
       </div>
     </header>
 
     <!-- Interactive Controls Toolbar -->
     <div class="toolbar">
-      <!-- Row 1: Audio UI State Presets -->
+      <!-- Row 1: Narrow-screen Option Selector (shown on <980px side panel / mobile) -->
+      <div class="narrow-tabs">
+        <div class="toolbar-group">
+          <span class="state-label">Design Option:</span>
+          <div class="seg" id="narrow-option-switcher">
+            <button type="button" data-opt="option-a">Option A · Top Stepper ★</button>
+            <button type="button" data-opt="option-b">Option B · Spotlight</button>
+            <button type="button" data-opt="option-c">Option C · Auto-Collapse</button>
+            <button type="button" data-opt="pr-132">PR #132 (Current)</button>
+            <button type="button" data-opt="before">Before (Bug)</button>
+          </div>
+        </div>
+        <div class="toolbar-group">
+          <span class="state-label">View:</span>
+          <div class="seg" id="narrow-mode-switcher">
+            <button type="button" data-nmode="single" class="is-active">Focused Single</button>
+            <button type="button" data-nmode="stack">Compare 2 Stacked</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 1 (Desktop >= 980px): Quick Compare Pairs -->
+      <div class="toolbar-row desktop-compare-row">
+        <div class="toolbar-group">
+          <span class="state-label">Quick Compare:</span>
+          <div class="seg" id="pair-switcher">
+            <button type="button" data-pair="option-a,option-b">Option A vs Option B ★</button>
+            <button type="button" data-pair="pr-132,option-a">PR #132 vs Option A</button>
+            <button type="button" data-pair="pr-132,option-b">PR #132 vs Option B</button>
+            <button type="button" data-pair="option-b,option-c">Option B vs Option C</button>
+            <button type="button" data-pair="before,pr-132">Before vs PR #132</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Audio UI State Presets -->
       <div class="toolbar-row">
         <div class="toolbar-group">
-          <span class="state-label">Audio UI State:</span>
+          <span class="state-label">Audio State:</span>
           <div class="seg" id="audio-state-switcher">
-            <button type="button" data-astate="idle">Idle (Stage 0)</button>
+            <button type="button" data-astate="idle">Idle</button>
             <button type="button" data-astate="loading">Loading</button>
             <button type="button" data-astate="playing-collapsed">Playing (Collapsed)</button>
             <button type="button" data-astate="playing-expanded">Playing (Expanded)</button>
@@ -575,11 +618,10 @@
         </div>
       </div>
 
-      <!-- Row 2: Visual / Layout Controls -->
+      <!-- Row 3: Theme, Guides, Step, Width, Share -->
       <div class="toolbar-row">
         <div class="toolbar-group">
           <button id="btn-theme" type="button" class="ctrl-btn">App Theme: Dark</button>
-          <button id="btn-verse-bar" type="button" class="ctrl-btn is-active">Verse Sync Bar: On</button>
           <button id="btn-guides" type="button" class="ctrl-btn">Pixel Guides: Off</button>
           <button id="btn-copy-link" type="button" class="ctrl-btn">Copy Share Link</button>
         </div>
@@ -606,46 +648,30 @@
       </div>
     </div>
 
-    <!-- Mobile Comparison Switcher (< 980px) -->
-    <div class="mobile-view-tabs">
-      <div class="seg" id="mobile-view-switcher">
-        <button type="button" data-mview="after" class="is-active">After (Fixed)</button>
-        <button type="button" data-mview="before">Before (Bug)</button>
-        <button type="button" data-mview="both">Both</button>
-      </div>
-    </div>
-
-    <!-- Side-by-Side Phones -->
-    <section id="compare-grid" class="compare-grid" data-mobile-view="after">
-      <div class="preview-col col-before">
+    <!-- Side-by-Side Comparison Viewport -->
+    <section id="compare-grid" class="compare-grid" data-narrow-mode="single">
+      <!-- LEFT SLOT -->
+      <div class="preview-col col-left">
         <div class="col-header">
-          <div class="col-title"><span class="dot dot-bug"></span>Before (Bug)</div>
-          <span class="meta-text">Panel inside Stack · leftPadding 48px</span>
+          <div class="col-title" id="title-left"></div>
+          <select id="select-left" class="variant-select" aria-label="Left preview option"></select>
         </div>
-        <div id="shell-before" class="phone-shell" style="width: 410px;">
-          <div id="screen-before" class="phone-screen app-dark"></div>
+        <div id="shell-left" class="phone-shell" style="width: 410px;">
+          <div id="screen-left" class="phone-screen app-dark"></div>
         </div>
-        <div class="notes-card">
-          <div class="heading">Issues visible in Before:</div>
-          <div>1. <strong>Playing (Expanded):</strong> Step bubble <code>2</code> overlaps <code>0:16</code> on the left side of <code>ReaderAudioControlPanel</code>.</div>
-          <div>2. <strong>Playing (Collapsed &amp; Expanded):</strong> Active-verse cyan bar (<code>x = 37..40.5</code>) paints behind/inside the <code>x = 10..42</code> vertical stage timeline.</div>
-        </div>
+        <div id="notes-left" class="notes-card"></div>
       </div>
 
-      <div class="preview-col col-after">
+      <!-- RIGHT SLOT -->
+      <div class="preview-col col-right">
         <div class="col-header">
-          <div class="col-title"><span class="dot dot-fix"></span>After (Fixed)</div>
-          <span class="meta-text">Hoisted below AppBar · leftPadding 56px</span>
+          <div class="col-title" id="title-right"></div>
+          <select id="select-right" class="variant-select" aria-label="Right preview option"></select>
         </div>
-        <div id="shell-after" class="phone-shell" style="width: 410px;">
-          <div id="screen-after" class="phone-screen app-dark"></div>
+        <div id="shell-right" class="phone-shell" style="width: 410px;">
+          <div id="screen-right" class="phone-screen app-dark"></div>
         </div>
-        <div class="notes-card">
-          <div class="heading">Fixed Playing UI in After (try clicking inside the phone):</div>
-          <div>1. <strong>Tap <code>[ılı ▾]</code> / <code>[ılı ▴]</code></strong> in the top bar to switch between clean <strong>Playing (Collapsed)</strong> and hoisted <strong>Playing (Expanded)</strong> — zero overlap with step bubbles.</div>
-          <div>2. <strong>Watch live playback:</strong> equalizer bars animate, elapsed time counts up at <code>1×/1.5×/2×</code>, the right-edge cyan rail glides down, and the left-gutter verse highlight bar advances cleanly at <code>x = 45..48.5</code>.</div>
-          <div>3. <strong>Try Loading / Error / Drag-to-Scrub</strong> on the right-edge cyan rail to verify shimmer, retry UI, and live timestamp sync.</div>
-        </div>
+        <div id="notes-right" class="notes-card"></div>
       </div>
     </section>
   </div>
@@ -657,6 +683,72 @@
       document.body.classList.add('is-embed');
       document.getElementById('standalone-header').style.display = 'none';
     }
+
+    const VARIANTS = {
+      'option-a': {
+        label: 'Option A · Top Horizontal Stepper',
+        short: 'Option A (Top Stepper)',
+        dot: '#10b981',
+        recommended: true,
+        badge: 'Recommended · Reuses PlanHorizontalStageStepper',
+        summary: 'Moves day steps into your existing horizontal stepper under AppScreenBar (like YouVersion / Glorify / Hallow & your PlanSectionScreen).',
+        bullets: [
+          '<strong>Zero left-side clutter:</strong> Full <code>20px</code> reading margin identical to <code>ReaderScreen</code> — the cyan active-verse line stands completely alone.',
+          '<strong>+36px wider Kazakh text:</strong> Eliminates narrow wrapping and awkward line breaks on poetic passages.',
+          '<strong>Expandable step drawer:</strong> Tap <code>⌄</code> on the top track to preview or jump between all steps (scales cleanly to 6+ steps too).'
+        ]
+      },
+      'option-b': {
+        label: 'Option B · Vertical Timeline + Read-Along Spotlight',
+        short: 'Option B (Spotlight)',
+        dot: '#38bdf8',
+        recommended: false,
+        badge: 'Smallest Diff · Keeps PR #116 Timeline',
+        summary: 'Keeps the left vertical timeline intact and replaces the conflicting second left cyan line with Dwell/Spotify-style Read-Along Spotlight.',
+        bullets: [
+          '<strong>No double vertical cyan line:</strong> Hides the left <code>3.5px</code> verse bar when the vertical timeline is visible.',
+          '<strong>Clear Read-Along focus:</strong> Active verse stays <code>100%</code> crisp with a teal-tinted verse pill <code>[ 2 ]</code> while surrounding verses soften to <code>52%</code> while playing (restoring <code>100%</code> on Pause/Idle).',
+          '<strong>Zero text reflow:</strong> Preserves <code>48px</code> vertical timeline spacing and adds a soft top scroll fade below <code>Isaiah 2</code>.'
+        ]
+      },
+      'option-c': {
+        label: 'Option C · Auto-Collapse Timeline on Play',
+        short: 'Option C (Auto-Collapse)',
+        dot: '#a855f7',
+        recommended: false,
+        badge: 'Hybrid · Full Width While Listening',
+        summary: 'Shows the left vertical timeline during silent reading (Idle), and collapses it into a tappable 2/4 chip next to Isaiah 2 as soon as audio plays.',
+        bullets: [
+          '<strong>Try toggling Idle ↔ Playing:</strong> Timeline hides while listening so the left cyan verse bar gets a clean <code>20px</code> margin and full-width text.',
+          '<strong>Step picker stays 1 tap away:</strong> Tap the <code>2/4 ⌄</code> chip next to <code>Isaiah 2</code> to switch steps without leaving audio mode.',
+          '<strong>Trade-off:</strong> Causes horizontal text reflow (<code>48px ↔ 20px</code>) when starting or stopping audio.'
+        ]
+      },
+      'pr-132': {
+        label: 'PR #132 · Hoisted Bar + 56px Gutter (Current)',
+        short: 'PR #132 (Current Fix)',
+        dot: '#f59e0b',
+        recommended: false,
+        badge: 'Current Open PR #132',
+        summary: 'Fixes the Stage 2 control bar overlap by hoisting it below AppScreenBar and widening left padding to 56px.',
+        bullets: [
+          '<strong>Fixes control bar overlap:</strong> Hoisted <code>ReaderAudioControlPanel</code> never collides with step bubble <code>2</code>.',
+          '<strong>Remaining visual issue on left:</strong> Left vertical timeline + left cyan verse bar + right cyan audio rail still create <strong>3 vertical cyan lines</strong> around narrower text.'
+        ]
+      },
+      'before': {
+        label: 'Before · Original Bug (Trello #289)',
+        short: 'Before (Bug)',
+        dot: '#ef4444',
+        recommended: false,
+        badge: 'Original Reported Bug',
+        summary: 'ReaderAudioControlPanel sits inside PlanReaderScreen below Isaiah 2 and behind the left vertical stage timeline.',
+        bullets: [
+          '<strong>Overlap bug:</strong> Step bubble <code>2</code> covers the <code>0:16</code> elapsed timestamp in <code>Playing (Expanded)</code>.',
+          '<strong>Gutter collision:</strong> At <code>leftContentPadding: 48px</code>, active-verse bar (<code>x = 37..40.5</code>) paints behind timeline circles (<code>x = 10..42</code>).'
+        ]
+      }
+    };
 
     const EQ_FRAMES = [
       [11, 6, 13],
@@ -708,12 +800,16 @@
       }
     ];
 
-    const initialPreset = params.get('state') || (params.get('drawer') === 'closed' ? 'playing-collapsed' : 'playing-expanded');
+    const validVariant = (v, fallback) => (VARIANTS[v] ? v : fallback);
+    const initialPreset = params.get('state') || 'playing-collapsed';
 
     const state = {
+      leftVariant: validVariant(params.get('left'), 'option-a'),
+      rightVariant: validVariant(params.get('right'), 'option-b'),
+      narrowMode: params.get('mode') === 'stack' ? 'stack' : 'single',
       dark: params.get('theme') !== 'light',
-      status: 'playing', // 'idle' | 'loading' | 'playing' | 'paused' | 'error'
-      expanded: true,
+      status: 'playing',
+      expanded: false,
       activeStep: Math.min(3, Math.max(0, Number(params.get('step') ?? 1) || 1)),
       speedIdx: 0,
       speeds: [1.0, 1.5, 2.0],
@@ -721,12 +817,11 @@
       durationSec: 64,
       positionSec: 16.0,
       scrubSec: null,
-      showVerseBar: params.get('bar') !== '0',
       showGuides: params.get('guides') === '1',
       phoneWidth: [360, 390, 430].includes(Number(params.get('w'))) ? Number(params.get('w')) : 390,
-      mobileView: 'after',
       eqFrameIdx: 0,
-      loadingTimer: null
+      loadingTimer: null,
+      stepDrawerOpen: { left: false, right: false }
     };
 
     function applyPreset(preset, { autoResolveLoading = false } = {}) {
@@ -745,26 +840,26 @@
             state.loadingTimer = setTimeout(() => {
               if (state.status === 'loading') {
                 state.status = 'playing';
-                state.positionSec = 0;
+                state.positionSec = 12;
                 renderAll();
               }
-            }, 1300);
+            }, 1200);
           }
           break;
         case 'playing-collapsed':
           state.status = 'playing';
           state.expanded = false;
-          if (state.positionSec === 0) state.positionSec = 16;
+          if (state.positionSec < 1) state.positionSec = 16;
           break;
         case 'playing-expanded':
           state.status = 'playing';
           state.expanded = true;
-          if (state.positionSec === 0) state.positionSec = 16;
+          if (state.positionSec < 1) state.positionSec = 16;
           break;
         case 'paused':
           state.status = 'paused';
           state.expanded = true;
-          if (state.positionSec === 0) state.positionSec = 16;
+          if (state.positionSec < 1) state.positionSec = 16;
           break;
         case 'error':
           state.status = 'error';
@@ -797,8 +892,26 @@
       return chosen;
     }
 
-    function isRailVisible() {
+    function isAudioActive() {
       return state.status === 'loading' || state.status === 'playing' || state.status === 'paused';
+    }
+
+    function isSpotlightMode(variant) {
+      return variant === 'option-b';
+    }
+
+    function showsVerticalTimeline(variant) {
+      if (variant === 'option-a') return false;
+      if (variant === 'option-c') return !isAudioActive();
+      return true; // before, pr-132, option-b
+    }
+
+    function leftPaddingFor(variant) {
+      if (variant === 'option-a') return 20;
+      if (variant === 'option-c') return isAudioActive() ? 20 : 48;
+      if (variant === 'option-b') return 48;
+      if (variant === 'pr-132') return 56;
+      return 48; // before
     }
 
     function buildAudioControlPanelHTML(variant) {
@@ -811,7 +924,8 @@
 
       const timeText = isLoading ? '--:--' : formatTime(displaySec);
       const speedText = state.speedLabels[state.speedIdx];
-      const showOverlapGuide = variant === 'before' && state.showGuides && state.expanded && state.status !== 'idle';
+      const openDrawer = state.expanded && state.status !== 'idle';
+      const showOverlapGuide = variant === 'before' && state.showGuides && openDrawer;
 
       let primaryIcon = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>`;
       if (isLoading) {
@@ -822,28 +936,21 @@
         primaryIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>`;
       }
 
-      const openDrawer = state.expanded && state.status !== 'idle';
-
       return `
-        <div class="audio-drawer-wrap ${openDrawer ? 'is-open' : 'is-closed'}" style="position:relative;">
+        <div class="audio-drawer-wrap ${openDrawer ? 'is-open' : 'is-closed'}" style="position:relative; flex-shrink:0;">
           <div class="audio-panel-card" style="position:relative;">
             ${showOverlapGuide ? `
               <div style="position:absolute; left:-2px; top:-1px; bottom:-1px; width:34px; background:rgba(239,68,68,0.28); border:1.5px dashed #ef4444; border-radius:12px; pointer-events:none; z-index:5;"></div>
             ` : ''}
-            <!-- LEFT CLUSTER -->
             <div style="display:flex; align-items:center; gap:6px;">
               <span data-live="time" style="min-width:36px; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--app-text-sec);">${timeText}</span>
               <button data-action="speed" type="button" ${canSeekOrSpeed ? '' : 'disabled'} style="padding:4px 7px; border-radius:8px; background:var(--app-surface); border:1px solid var(--app-border); color:${canSeekOrSpeed ? 'var(--app-text)' : 'var(--app-text-disabled)'}; font-size:12px; font-weight:700; cursor:${canSeekOrSpeed ? 'pointer' : 'default'};">${speedText}</button>
             </div>
-            <!-- CENTER CLUSTER -->
             <div style="display:flex; align-items:center; gap:6px;">
               <button data-action="rw" type="button" ${canSeekOrSpeed ? '' : 'disabled'} style="padding:6px; border-radius:8px; background:transparent; border:none; color:${canSeekOrSpeed ? 'var(--app-text)' : 'var(--app-text-disabled)'}; font-size:12px; font-weight:700; cursor:${canSeekOrSpeed ? 'pointer' : 'default'};">-10s</button>
-              <button data-action="playpause" type="button" ${isLoading ? 'disabled' : ''} style="width:40px; height:40px; border-radius:9999px; background:var(--app-primary); color:var(--app-on-primary); border:none; display:flex; align-items:center; justify-content:center; cursor:${isLoading ? 'default' : 'pointer'}; box-shadow:0 1px 4px var(--app-shadow);">
-                ${primaryIcon}
-              </button>
+              <button data-action="playpause" type="button" ${isLoading ? 'disabled' : ''} style="width:40px; height:40px; border-radius:9999px; background:var(--app-primary); color:var(--app-on-primary); border:none; display:flex; align-items:center; justify-content:center; cursor:${isLoading ? 'default' : 'pointer'}; box-shadow:0 1px 4px var(--app-shadow);">${primaryIcon}</button>
               <button data-action="ff" type="button" ${canSeekOrSpeed ? '' : 'disabled'} style="padding:6px; border-radius:8px; background:transparent; border:none; color:${canSeekOrSpeed ? 'var(--app-text)' : 'var(--app-text-disabled)'}; font-size:12px; font-weight:700; cursor:${canSeekOrSpeed ? 'pointer' : 'default'};">+10s</button>
             </div>
-            <!-- RIGHT CLUSTER -->
             <div style="display:flex; align-items:center; gap:2px;">
               <button data-action="stop" type="button" ${canStop ? '' : 'disabled'} title="Stop audio" style="width:32px; height:32px; border:none; background:transparent; color:${canStop ? 'var(--app-text-sec)' : 'var(--app-text-disabled)'}; display:flex; align-items:center; justify-content:center; cursor:${canStop ? 'pointer' : 'default'}; border-radius:8px;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
@@ -857,8 +964,77 @@
       `;
     }
 
+    // Matches lib/presentation/widgets/plans/plan_stage_timeline.dart (PlanHorizontalStageStepper)
+    function buildHorizontalStepperHTML(slot) {
+      const drawerOpen = !!state.stepDrawerOpen[slot];
+      const allDone = STEPS.every((s) => s.completed);
+
+      const items = STEPS.map((s, idx) => {
+        const isCurrent = idx === state.activeStep;
+        const isDone = s.completed;
+        const bubble = isCurrent
+          ? `<button data-action="step" data-step-idx="${idx}" type="button" style="height:28px; padding:0 10px; border-radius:14px; border:none; background:var(--app-primary); color:var(--app-on-primary); display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 0 0 2.5px var(--app-timeline-glow);">
+               ${isDone
+                 ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
+                 : `<span>${idx + 1}</span>`
+               }
+               <span style="max-width:96px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${s.title}</span>
+             </button>`
+          : `<button data-action="step" data-step-idx="${idx}" type="button" style="width:26px; height:26px; border-radius:9999px; background:${isDone ? 'var(--app-primary)' : 'var(--app-card)'}; border:${isDone ? 'none' : '1.5px solid var(--app-border)'}; color:${isDone ? 'var(--app-on-primary)' : 'var(--app-text-sec)'}; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; cursor:pointer;">
+               ${isDone
+                 ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
+                 : `${idx + 1}`
+               }
+             </button>`;
+
+        const connector = `<span style="width:12px; height:2.5px; margin:0 4px; border-radius:2px; background:${isDone ? 'var(--app-primary)' : 'var(--app-border)'}; display:inline-block;"></span>`;
+        return bubble + connector;
+      }).join('');
+
+      const flagBubble = `
+        <span style="width:26px; height:26px; border-radius:9999px; background:${allDone ? 'var(--app-primary)' : 'var(--app-card)'}; border:${allDone ? 'none' : '1.5px solid var(--app-border)'}; color:${allDone ? 'var(--app-on-primary)' : 'var(--app-text-sec)'}; display:inline-flex; align-items:center; justify-content:center;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+        </span>
+      `;
+
+      return `
+        <div style="flex-shrink:0;">
+          <div style="padding: 6px 16px 8px 16px; display:flex; align-items:center; gap:6px;">
+            <div style="flex:1; display:flex; align-items:center; justify-content:center; overflow-x:auto;">
+              ${items}${flagBubble}
+            </div>
+            <button data-action="toggle-step-drawer" data-slot="${slot}" type="button" title="Expand all steps"
+              style="width:28px; height:28px; border:none; border-radius:10px; background:transparent; color:var(--app-text-sec); display:flex; align-items:center; justify-content:center; cursor:pointer;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${drawerOpen ? 180 : 0}deg); transition:transform 180ms ease;"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+          ${drawerOpen ? buildStepDrawerHTML(slot) : ''}
+        </div>
+      `;
+    }
+
+    function buildStepDrawerHTML(slot) {
+      return `
+        <div style="margin: 0 16px 8px 16px; padding: 8px 12px; background:var(--app-card); border:1px solid var(--app-border); border-radius:14px;">
+          ${STEPS.map((s, idx) => {
+            const isCurrent = idx === state.activeStep;
+            const isDone = s.completed;
+            return `
+              <button data-action="drawer-step" data-slot="${slot}" data-step-idx="${idx}" type="button"
+                style="width:100%; border:none; background:transparent; padding:6px 4px; display:flex; align-items:center; gap:10px; cursor:pointer; text-align:left; border-radius:8px;">
+                <span style="width:22px; height:22px; border-radius:9999px; flex-shrink:0; background:${isDone || isCurrent ? 'var(--app-primary)' : 'var(--app-surface)'}; border:${isDone || isCurrent ? 'none' : '1.5px solid var(--app-border)'}; color:${isDone || isCurrent ? 'var(--app-on-primary)' : 'var(--app-text-sec)'}; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;">
+                  ${isDone ? '✓' : idx + 1}
+                </span>
+                <span style="flex:1; font-size:13px; font-weight:${isCurrent ? 700 : 500}; color:${isCurrent ? 'var(--app-primary)' : 'var(--app-text)'};">${s.title}</span>
+                ${isDone ? `<span style="font-size:12px; font-weight:700; color:var(--app-primary);">✓</span>` : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
     function buildTimelineHTML() {
-      const glowColor = state.dark ? 'rgba(77,208,225,0.18)' : 'rgba(27,79,99,0.18)';
       return `
         <div class="timeline-rail">
           ${STEPS.map((s, idx) => {
@@ -869,7 +1045,7 @@
             const borderW = isActive ? 2 : 1;
             const bg = isActive ? 'var(--app-card)' : (isDone ? 'var(--app-primary)' : 'var(--app-card)');
             const borderColor = isActive ? 'var(--app-primary)' : (isDone ? 'var(--app-primary)' : 'var(--app-border)');
-            const glow = isActive ? `box-shadow: 0 0 0 4px ${glowColor};` : '';
+            const glow = isActive ? 'box-shadow: 0 0 0 4px var(--app-timeline-glow);' : '';
             const content = isDone
               ? `<svg width="${isActive ? 16 : 15}" height="${isActive ? 16 : 15}" viewBox="0 0 24 24" fill="none" stroke="${isActive ? 'var(--app-primary)' : 'var(--app-on-primary)'}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
               : `<span style="font-size:${isActive ? 14 : 12}px; font-weight:700; color:${isActive ? 'var(--app-primary)' : 'var(--app-text-sec)'}; opacity:${isActive ? 1 : 0.72};">${idx + 1}</span>`;
@@ -889,8 +1065,8 @@
       `;
     }
 
-    function buildVerticalAudioRailHTML(variant, step) {
-      if (!isRailVisible()) return '';
+    function buildVerticalAudioRailHTML(slot, step) {
+      if (!isAudioActive()) return '';
       const isLoading = state.status === 'loading' && state.scrubSec === null;
       const effSec = state.scrubSec !== null ? state.scrubSec : state.positionSec;
       const pct = Math.max(0, Math.min(1, effSec / state.durationSec));
@@ -910,7 +1086,7 @@
       }
 
       return `
-        <div class="vertical-audio-rail" data-rail="${variant}" title="Drag vertically to scrub audio">
+        <div class="vertical-audio-rail" data-rail="${slot}" title="Drag vertically to scrub audio">
           <div style="position:absolute; right:7px; top:0; bottom:0; width:4px; border-radius:2px; background:var(--app-rail-track);"></div>
           <div data-live="rail-fill" style="position:absolute; right:7px; top:0; height:${pctStr}%; width:4px; border-radius:2px; background:var(--app-primary);"></div>
           ${step.verses.map((v) => {
@@ -928,17 +1104,23 @@
       `;
     }
 
-    function renderPhone(variant) {
-      const container = document.getElementById(`screen-${variant}`);
+    function renderSlot(slot, variant) {
+      const container = document.getElementById(`screen-${slot}`);
       const prevScroll = container.querySelector('[data-role="reader-scroll"]')?.scrollTop || 0;
       container.className = `phone-screen ${state.dark ? 'app-dark' : 'app-light'}`;
+      container.dataset.variant = variant;
 
       const isBefore = variant === 'before';
-      const leftPad = isBefore ? 48 : 56;
+      const isOptionA = variant === 'option-a';
+      const isOptionB = variant === 'option-b';
+      const isOptionC = variant === 'option-c';
+      const showVTimeline = showsVerticalTimeline(variant);
+      const leftPad = leftPaddingFor(variant);
       const step = STEPS[state.activeStep];
       const effSec = state.scrubSec !== null ? state.scrubSec : state.positionSec;
-      const showSync = state.showVerseBar && (state.status === 'playing' || state.status === 'paused');
-      const activeVerseNum = showSync ? activeVerseForTime(effSec, step) : null;
+      const syncActive = state.status === 'playing' || state.status === 'paused';
+      const activeVerseNum = syncActive ? activeVerseForTime(effSec, step) : null;
+      const spotlightDim = isOptionB && state.status === 'playing';
       const eqHeights = state.status === 'playing' ? EQ_FRAMES[state.eqFrameIdx] : [4, 4, 4];
 
       let toolbarTriggerHTML;
@@ -977,10 +1159,17 @@
           .replace('[a]', `<span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:5px; background:var(--app-footnote-bg); border:1px solid var(--app-border); color:var(--app-verse-num); font-family:system-ui,sans-serif; font-size:12px; font-weight:700; vertical-align:middle; margin:0 3px;">a</span>`)
           .replace(/\n/g, '<br/>');
 
+        const rowOpacity = spotlightDim ? (isActive ? 1 : 0.48) : 1;
+        const showLeftGutterBar = !isOptionB;
+
+        const verseNumHTML = isOptionB
+          ? `<span data-verse-num="${v.num}" style="font-family:system-ui,sans-serif; font-size:13px; font-weight:${isActive ? 800 : 700}; color:${isActive ? 'var(--app-primary)' : 'var(--app-verse-num)'}; background:${isActive ? 'var(--app-verse-badge-bg)' : 'transparent'}; padding:${isActive ? '1px 6px' : '0'}; border-radius:6px; margin-right:6px; transition:all 180ms ease;">${v.num}</span>`
+          : `<span data-verse-num="${v.num}" style="font-family:system-ui,sans-serif; font-size:14px; font-weight:${isActive ? 800 : 700}; color:${isActive ? 'var(--app-primary)' : 'var(--app-verse-num)'}; margin-right:5px;">${v.num}</span>`;
+
         return `
-          <div data-verse-row="${v.num}" style="position:relative; padding: 8px 0; font-size:17px; line-height:1.62; color:var(--app-text);" class="app-serif">
-            <div data-verse-bar="${v.num}" style="position:absolute; left:-11px; top:10px; bottom:10px; width:3.5px; border-radius:2px; background:var(--app-primary); opacity:${isActive ? 1 : 0}; transition:opacity 180ms ease;"></div>
-            <span data-verse-num="${v.num}" style="font-family:system-ui,sans-serif; font-size:14px; font-weight:${isActive ? 800 : 700}; color:${isActive ? 'var(--app-primary)' : 'var(--app-verse-num)'}; margin-right:5px;">${v.num}</span>${formattedText}
+          <div data-verse-row="${v.num}" class="verse-row app-serif" style="opacity:${rowOpacity};">
+            ${showLeftGutterBar ? `<div data-verse-bar="${v.num}" style="position:absolute; left:-11px; top:10px; bottom:10px; width:3.5px; border-radius:2px; background:var(--app-primary); opacity:${isActive ? 1 : 0}; transition:opacity 180ms ease;"></div>` : ''}
+            ${verseNumHTML}${formattedText}
           </div>
         `;
       }).join('');
@@ -988,17 +1177,20 @@
       const drawerOpen = state.expanded && state.status !== 'idle';
       const guidesHTML = state.showGuides ? `
         <div class="guide-layer">
-          <div style="position:absolute; left:10px; top:${!isBefore && drawerOpen ? 156 : 94}px; bottom:74px; width:32px; background:rgba(59,130,246,0.12); border-left:1px dashed #3b82f6; border-right:1px dashed #3b82f6;"></div>
+          ${showVTimeline ? `<div style="position:absolute; left:10px; top:${!isBefore && drawerOpen ? 156 : 94}px; bottom:74px; width:32px; background:rgba(59,130,246,0.12); border-left:1px dashed #3b82f6; border-right:1px dashed #3b82f6;"></div>` : ''}
           <div style="position:absolute; left:${leftPad}px; top:${!isBefore && drawerOpen ? 156 : 94}px; bottom:74px; width:1px; border-left:1px dashed ${isBefore ? '#ef4444' : '#10b981'};"></div>
-          <div style="position:absolute; left:${leftPad + 6}px; bottom:84px; padding:3px 7px; border-radius:6px; font-size:12px; font-weight:700; background:${isBefore ? 'rgba(239,68,68,0.92)' : 'rgba(16,185,129,0.92)'}; color:#ffffff;">
-            ${isBefore ? 'left: 48px · bar x=37..40.5 (collision!)' : 'left: 56px · bar x=45..48.5 (clear of x=42)'}
+          <div style="position:absolute; left:${Math.min(leftPad + 6, 120)}px; bottom:84px; padding:3px 7px; border-radius:6px; font-size:12px; font-weight:700; background:${isBefore ? 'rgba(239,68,68,0.92)' : 'rgba(16,185,129,0.92)'}; color:#ffffff;">
+            ${isOptionA
+              ? 'left: 20px · single cyan verse line (ReaderScreen parity)'
+              : isOptionB
+                ? 'left: 48px · spotlight focus (0 extra left lines)'
+                : isOptionC
+                  ? (isAudioActive() ? 'left: 20px · timeline collapsed to 2/4 chip' : 'left: 48px · idle timeline visible')
+                  : variant === 'pr-132'
+                    ? 'left: 56px · bar x=45..48.5 (2 left cyan tracks)'
+                    : 'left: 48px · collision with timeline x=10..42!'
+            }
           </div>
-          ${isBefore && drawerOpen ? `
-            <div style="position:absolute; left:52px; top:154px; padding:3px 7px; border-radius:6px; font-size:12px; font-weight:700; background:rgba(239,68,68,0.94); color:#ffffff;">← Step 2 covers 0:16</div>
-          ` : ''}
-          ${!isBefore && drawerOpen ? `
-            <div style="position:absolute; right:16px; top:154px; padding:3px 7px; border-radius:6px; font-size:12px; font-weight:700; background:rgba(16,185,129,0.94); color:#ffffff;">↑ Panel hoisted above timeline</div>
-          ` : ''}
         </div>
       ` : '';
 
@@ -1009,9 +1201,29 @@
         </div>
       ` : '';
 
+      // Option C title row shows tappable step pill when timeline collapsed
+      const optionCStepDrawerOpen = isOptionC && isAudioActive() && !!state.stepDrawerOpen[slot];
+      const titleRowHTML = isOptionA
+        ? '' // Option A shows the active chapter title inside the top horizontal stepper pill & cleaner chapter heading below
+        : `
+          <div style="padding: 14px 20px 8px ${leftPad}px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0;">
+            <div class="app-serif" style="font-size:22px; font-weight:700; line-height:1.25; color:var(--app-text);">${step.title}</div>
+            ${isOptionC && isAudioActive() ? `
+              <button data-action="toggle-step-drawer" data-slot="${slot}" type="button"
+                style="padding:4px 10px; border-radius:999px; background:var(--app-card); border:1px solid var(--app-border); color:var(--app-primary); font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+                <span>Step ${state.activeStep + 1}/${STEPS.length}</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${optionCStepDrawerOpen ? 180 : 0}deg); transition:transform 180ms ease;"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            ` : ''}
+          </div>
+          ${optionCStepDrawerOpen ? buildStepDrawerHTML(slot) : ''}
+        `;
+
       container.innerHTML = `
         ${guidesHTML}
         ${errorSnackHTML}
+
+        <!-- Status Bar -->
         <div style="height:36px; padding:0 20px; display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:600; color:var(--app-text); flex-shrink:0;">
           <span>0:15</span>
           <div style="display:flex; align-items:center; gap:6px;">
@@ -1022,6 +1234,7 @@
           </div>
         </div>
 
+        <!-- AppScreenBar -->
         <div style="height:56px; padding:0 8px 0 4px; display:flex; align-items:center; gap:6px; flex-shrink:0; background:var(--app-surface);">
           <div style="width:40px; height:40px; display:flex; align-items:center; justify-content:center; color:var(--app-text); flex-shrink:0;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
@@ -1033,23 +1246,33 @@
           <div style="flex-shrink:0; padding-left:4px;">${toolbarTriggerHTML}</div>
         </div>
 
-        ${!isBefore ? buildAudioControlPanelHTML('after') : ''}
+        <!-- Hoisted Audio Panel (all variants except Before) -->
+        ${!isBefore ? buildAudioControlPanelHTML(variant) : ''}
 
+        <!-- Option A: Top Horizontal Stage Stepper -->
+        ${isOptionA ? buildHorizontalStepperHTML(slot) : ''}
+
+        <!-- Middle Viewport -->
         <div style="flex:1; min-height:0; position:relative; display:flex; flex-direction:column;">
-          ${buildTimelineHTML()}
+          ${showVTimeline ? buildTimelineHTML() : ''}
+
           <div style="flex:1; min-height:0; display:flex; flex-direction:column;">
-            <div class="app-serif" style="padding: 16px 20px 10px ${leftPad}px; font-size:22px; font-weight:700; line-height:1.25; color:var(--app-text); flex-shrink:0;">${step.title}</div>
-            ${isBefore ? buildAudioControlPanelHTML('before') : ''}
+            ${titleRowHTML}
+            ${isBefore ? buildAudioControlPanelHTML(variant) : ''}
+
             <div style="flex:1; min-height:0; position:relative; overflow:hidden;">
-              <div data-role="reader-scroll" style="height:100%; overflow-y:auto; padding: 4px 20px 28px ${leftPad}px;">
-                <div class="app-serif" style="text-align:center; font-size:21px; font-weight:700; line-height:1.35; margin:10px 0 16px 0; color:var(--app-text);">${step.heading}</div>
+              ${(isOptionA || isOptionB || isOptionC) ? '<div class="scroll-fade-top"></div>' : ''}
+              <div data-role="reader-scroll" style="height:100%; overflow-y:auto; padding: ${isOptionA ? '12px' : '8px'} 22px 28px ${leftPad}px;">
+                ${isOptionA ? `<div class="app-serif" style="text-align:center; font-size:15px; font-weight:700; letter-spacing:0.03em; color:var(--app-primary); margin-bottom:4px;">${step.title}</div>` : ''}
+                <div class="app-serif" style="text-align:center; font-size:21px; font-weight:700; line-height:1.35; margin:${isOptionA ? '2px 0 16px 0' : '8px 0 16px 0'}; color:var(--app-text);">${step.heading}</div>
                 ${versesHTML}
               </div>
-              ${buildVerticalAudioRailHTML(variant, step)}
+              ${buildVerticalAudioRailHTML(slot, step)}
             </div>
           </div>
         </div>
 
+        <!-- Static Bottom Control Bar -->
         <div style="background:var(--app-card); border-top:1px solid var(--app-border); padding:10px 16px 14px 16px; flex-shrink:0;">
           <button data-action="next-step" type="button" style="width:100%; height:48px; border-radius:14px; border:none; background:var(--app-primary); color:var(--app-on-primary); font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -1061,23 +1284,40 @@
       const scroller = container.querySelector('[data-role="reader-scroll"]');
       if (scroller && prevScroll) scroller.scrollTop = prevScroll;
 
-      wirePhoneInteractions(container);
+      // Update header & notes card for this slot
+      const meta = VARIANTS[variant];
+      document.getElementById(`title-${slot}`).innerHTML = `
+        <span class="dot" style="background:${meta.dot};"></span>
+        <span>${meta.short}</span>
+        ${meta.recommended ? '<span class="rec-tag">Recommended</span>' : ''}
+      `;
+      document.getElementById(`notes-${slot}`).innerHTML = `
+        <div class="heading">
+          <span>${meta.label}</span>
+        </div>
+        <div>${meta.summary}</div>
+        ${meta.bullets.map((b, i) => `<div>${i + 1}. ${b}</div>`).join('')}
+      `;
+
+      wirePhoneInteractions(container, slot);
     }
 
-    // In-place live tick updater (zero DOM rebuild -> smooth animations, preserves scroll & taps)
     function updateLivePlaybackDOM() {
       const step = STEPS[state.activeStep];
       const effSec = state.scrubSec !== null ? state.scrubSec : state.positionSec;
       const pct = Math.max(0, Math.min(1, effSec / state.durationSec));
       const pctStr = (pct * 100).toFixed(2);
       const isDragging = state.scrubSec !== null;
-      const showSync = state.showVerseBar && (state.status === 'playing' || state.status === 'paused');
-      const activeVerseNum = showSync ? activeVerseForTime(effSec, step) : null;
+      const syncActive = state.status === 'playing' || state.status === 'paused';
+      const activeVerseNum = syncActive ? activeVerseForTime(effSec, step) : null;
       const timeStr = (state.status === 'loading' && !isDragging) ? '--:--' : formatTime(effSec);
       const eqHeights = state.status === 'playing' ? EQ_FRAMES[state.eqFrameIdx] : [4, 4, 4];
       const chapterNum = state.activeStep + 1;
 
       document.querySelectorAll('.phone-screen').forEach((screen) => {
+        const variant = screen.dataset.variant;
+        const spotlightDim = variant === 'option-b' && state.status === 'playing';
+
         screen.querySelectorAll('[data-live="time"]').forEach((el) => { el.textContent = timeStr; });
         eqHeights.forEach((h, i) => {
           screen.querySelectorAll(`[data-live-eq="${i}"]`).forEach((el) => { el.style.height = `${h}px`; });
@@ -1096,6 +1336,11 @@
           el.style.width = active ? '9.5px' : '6px';
           el.style.background = active ? 'var(--app-primary)' : 'var(--app-rail-tick)';
         });
+
+        screen.querySelectorAll('[data-verse-row]').forEach((row) => {
+          const isActive = row.dataset.verseRow === activeVerseNum;
+          row.style.opacity = spotlightDim ? (isActive ? '1' : '0.48') : '1';
+        });
         screen.querySelectorAll('[data-verse-bar]').forEach((el) => {
           el.style.opacity = el.dataset.verseBar === activeVerseNum ? '1' : '0';
         });
@@ -1103,11 +1348,15 @@
           const active = el.dataset.verseNum === activeVerseNum;
           el.style.fontWeight = active ? '800' : '700';
           el.style.color = active ? 'var(--app-primary)' : 'var(--app-verse-num)';
+          if (variant === 'option-b') {
+            el.style.background = active ? 'var(--app-verse-badge-bg)' : 'transparent';
+            el.style.padding = active ? '1px 6px' : '0';
+          }
         });
       });
     }
 
-    function wirePhoneInteractions(container) {
+    function wirePhoneInteractions(container, slot) {
       container.querySelectorAll('[data-action="toggle-drawer"]').forEach((el) => {
         el.onclick = () => {
           if (state.status === 'loading') {
@@ -1116,6 +1365,22 @@
             state.expanded = !state.expanded;
             renderAll();
           }
+        };
+      });
+      container.querySelectorAll('[data-action="toggle-step-drawer"]').forEach((el) => {
+        el.onclick = () => {
+          state.stepDrawerOpen[slot] = !state.stepDrawerOpen[slot];
+          renderAll();
+        };
+      });
+      container.querySelectorAll('[data-action="drawer-step"]').forEach((el) => {
+        el.onclick = () => {
+          state.activeStep = Number(el.dataset.stepIdx);
+          state.stepDrawerOpen[slot] = false;
+          state.expanded = false;
+          state.scrubSec = null;
+          state.positionSec = 0;
+          renderAll();
         };
       });
       container.querySelectorAll('[data-action="start-audio"], [data-action="retry-audio"]').forEach((el) => {
@@ -1127,7 +1392,7 @@
           state.loadingTimer = setTimeout(() => {
             if (state.status === 'loading') {
               state.status = 'playing';
-              state.positionSec = 0;
+              state.positionSec = 12;
               renderAll();
             }
           }, 950);
@@ -1135,39 +1400,23 @@
       });
       container.querySelectorAll('[data-action="playpause"]').forEach((el) => {
         el.onclick = () => {
-          if (state.status === 'playing') {
-            state.status = 'paused';
-          } else if (state.status === 'paused') {
-            state.status = 'playing';
-          } else if (state.status === 'error') {
-            applyPreset('loading', { autoResolveLoading: true });
-          }
+          if (state.status === 'playing') state.status = 'paused';
+          else if (state.status === 'paused') state.status = 'playing';
+          else if (state.status === 'error') applyPreset('loading', { autoResolveLoading: true });
           renderAll();
         };
       });
       container.querySelectorAll('[data-action="rw"]').forEach((el) => {
-        el.onclick = () => {
-          state.positionSec = Math.max(0, state.positionSec - 10);
-          updateLivePlaybackDOM();
-        };
+        el.onclick = () => { state.positionSec = Math.max(0, state.positionSec - 10); updateLivePlaybackDOM(); };
       });
       container.querySelectorAll('[data-action="ff"]').forEach((el) => {
-        el.onclick = () => {
-          state.positionSec = Math.min(state.durationSec - 1, state.positionSec + 10);
-          updateLivePlaybackDOM();
-        };
+        el.onclick = () => { state.positionSec = Math.min(state.durationSec - 1, state.positionSec + 10); updateLivePlaybackDOM(); };
       });
       container.querySelectorAll('[data-action="speed"]').forEach((el) => {
-        el.onclick = () => {
-          state.speedIdx = (state.speedIdx + 1) % state.speeds.length;
-          renderAll();
-        };
+        el.onclick = () => { state.speedIdx = (state.speedIdx + 1) % state.speeds.length; renderAll(); };
       });
       container.querySelectorAll('[data-action="stop"]').forEach((el) => {
-        el.onclick = () => {
-          applyPreset('idle');
-          renderAll();
-        };
+        el.onclick = () => { applyPreset('idle'); renderAll(); };
       });
       container.querySelectorAll('[data-action="step"]').forEach((el) => {
         el.onclick = () => {
@@ -1197,12 +1446,9 @@
             state.scrubSec = Math.round(frac * state.durationSec);
           };
           setFromY(e.clientY);
-          renderAll(); // mount callout pill
+          renderAll();
 
-          const onMove = (ev) => {
-            setFromY(ev.clientY);
-            updateLivePlaybackDOM();
-          };
+          const onMove = (ev) => { setFromY(ev.clientY); updateLivePlaybackDOM(); };
           const onUp = () => {
             if (state.scrubSec !== null) {
               state.positionSec = state.scrubSec;
@@ -1220,31 +1466,41 @@
       });
     }
 
+    function populateSelects() {
+      const optionsHTML = Object.entries(VARIANTS)
+        .map(([k, v]) => `<option value="${k}">${v.short}${v.recommended ? ' ★' : ''}</option>`)
+        .join('');
+      const selL = document.getElementById('select-left');
+      const selR = document.getElementById('select-right');
+      selL.innerHTML = optionsHTML;
+      selR.innerHTML = optionsHTML;
+      selL.value = state.leftVariant;
+      selR.value = state.rightVariant;
+    }
+
     function syncToolbar() {
       const preset = currentPresetKey();
       document.querySelectorAll('#audio-state-switcher button').forEach((b) => {
         b.classList.toggle('is-active', b.dataset.astate === preset);
       });
 
-      const chip = document.getElementById('live-status-chip');
-      if (chip) {
-        const labels = {
-          'idle': 'Idle (Stage 0)',
-          'loading': 'Loading (0 ms spinner)',
-          'playing-collapsed': '<span class="live-dot"></span> Playing · Collapsed',
-          'playing-expanded': '<span class="live-dot"></span> Playing · Expanded',
-          'paused': 'Paused',
-          'error': 'Error + Retry'
-        };
-        chip.innerHTML = labels[preset] || preset;
-      }
+      const currentPair = `${state.leftVariant},${state.rightVariant}`;
+      document.querySelectorAll('#pair-switcher button').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.pair === currentPair);
+      });
+
+      document.querySelectorAll('#narrow-option-switcher button').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.opt === state.leftVariant);
+      });
+      document.querySelectorAll('#narrow-mode-switcher button').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.nmode === state.narrowMode);
+      });
+
+      document.getElementById('compare-grid').dataset.narrowMode = state.narrowMode;
+      document.getElementById('select-left').value = state.leftVariant;
+      document.getElementById('select-right').value = state.rightVariant;
 
       document.getElementById('btn-theme').textContent = state.dark ? 'App Theme: Dark' : 'App Theme: Light';
-
-      const btnVerseBar = document.getElementById('btn-verse-bar');
-      btnVerseBar.textContent = state.showVerseBar ? 'Verse Sync Bar: On' : 'Verse Sync Bar: Off';
-      btnVerseBar.classList.toggle('is-active', state.showVerseBar);
-
       const btnGuides = document.getElementById('btn-guides');
       btnGuides.textContent = state.showGuides ? 'Pixel Guides: On' : 'Pixel Guides: Off';
       btnGuides.classList.toggle('is-active', state.showGuides);
@@ -1255,13 +1511,9 @@
       document.querySelectorAll('#width-switcher button').forEach((b) => {
         b.classList.toggle('is-active', Number(b.dataset.width) === state.phoneWidth);
       });
-      document.querySelectorAll('#mobile-view-switcher button').forEach((b) => {
-        b.classList.toggle('is-active', b.dataset.mview === state.mobileView);
-      });
 
-      document.getElementById('compare-grid').dataset.mobileView = state.mobileView;
-      document.getElementById('shell-before').style.width = `${state.phoneWidth + 20}px`;
-      document.getElementById('shell-after').style.width = `${state.phoneWidth + 20}px`;
+      document.getElementById('shell-left').style.width = `${state.phoneWidth + 20}px`;
+      document.getElementById('shell-right').style.width = `${state.phoneWidth + 20}px`;
     }
 
     function notifyParentHeight() {
@@ -1276,39 +1528,64 @@
 
     function renderAll() {
       syncToolbar();
-      renderPhone('before');
-      renderPhone('after');
+      renderSlot('left', state.leftVariant);
+      renderSlot('right', state.rightVariant);
       notifyParentHeight();
     }
 
-    // Live audio playback ticker (220ms matches _AudioMiniEqualizer frame cadence)
+    // Live playback ticker (220ms matches _AudioMiniEqualizer cadence)
     setInterval(() => {
       if (state.status !== 'playing') return;
       state.eqFrameIdx = (state.eqFrameIdx + 1) % EQ_FRAMES.length;
       if (state.scrubSec === null) {
         state.positionSec += 0.22 * state.speeds[state.speedIdx];
-        if (state.positionSec >= state.durationSec) {
-          state.positionSec = 0; // loop chapter preview seamlessly
-        }
+        if (state.positionSec >= state.durationSec) state.positionSec = 0;
       }
       updateLivePlaybackDOM();
     }, 220);
 
-    document.querySelectorAll('#audio-state-switcher button').forEach((b) => {
+    populateSelects();
+
+    document.getElementById('select-left').onchange = (e) => { state.leftVariant = e.target.value; renderAll(); };
+    document.getElementById('select-right').onchange = (e) => { state.rightVariant = e.target.value; renderAll(); };
+
+    document.querySelectorAll('#pair-switcher button').forEach((b) => {
       b.onclick = () => {
-        applyPreset(b.dataset.astate);
+        const [l, r] = b.dataset.pair.split(',');
+        state.leftVariant = l;
+        state.rightVariant = r;
         renderAll();
       };
     });
+
+    document.querySelectorAll('#narrow-option-switcher button').forEach((b) => {
+      b.onclick = () => {
+        state.leftVariant = b.dataset.opt;
+        renderAll();
+      };
+    });
+
+    document.querySelectorAll('#narrow-mode-switcher button').forEach((b) => {
+      b.onclick = () => {
+        state.narrowMode = b.dataset.nmode;
+        renderAll();
+      };
+    });
+
+    document.querySelectorAll('#audio-state-switcher button').forEach((b) => {
+      b.onclick = () => { applyPreset(b.dataset.astate); renderAll(); };
+    });
+
     document.getElementById('btn-theme').onclick = () => { state.dark = !state.dark; renderAll(); };
-    document.getElementById('btn-verse-bar').onclick = () => { state.showVerseBar = !state.showVerseBar; renderAll(); };
     document.getElementById('btn-guides').onclick = () => { state.showGuides = !state.showGuides; renderAll(); };
+
     document.getElementById('btn-copy-link').onclick = (e) => {
       const url = new URL(window.location.href);
+      url.searchParams.set('left', state.leftVariant);
+      url.searchParams.set('right', state.rightVariant);
       url.searchParams.set('state', currentPresetKey());
       url.searchParams.set('theme', state.dark ? 'dark' : 'light');
       url.searchParams.set('step', String(state.activeStep));
-      url.searchParams.set('bar', state.showVerseBar ? '1' : '0');
       url.searchParams.set('guides', state.showGuides ? '1' : '0');
       url.searchParams.set('w', String(state.phoneWidth));
       navigator.clipboard?.writeText(url.href).then(() => {
@@ -1319,13 +1596,10 @@
     };
 
     document.querySelectorAll('#step-switcher button').forEach((b) => {
-      b.onclick = () => { state.activeStep = Number(b.dataset.step); state.positionSec = 0; renderAll(); };
+      b.onclick = () => { state.activeStep = Number(b.dataset.step); state.positionSec = 12; renderAll(); };
     });
     document.querySelectorAll('#width-switcher button').forEach((b) => {
       b.onclick = () => { state.phoneWidth = Number(b.dataset.width); renderAll(); };
-    });
-    document.querySelectorAll('#mobile-view-switcher button').forEach((b) => {
-      b.onclick = () => { state.mobileView = b.dataset.mview; renderAll(); };
     });
 
     window.addEventListener('resize', notifyParentHeight);
