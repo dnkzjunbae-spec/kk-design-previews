@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plan Audio Fix — Design Preview (#289)</title>
+  <style>
+    :root {
+      --bg: #0f1416;
+      --card: #182024;
+      --border: #27343a;
+      --fg: #f1ede9;
+      --muted: #9db0b8;
+      --accent: #4dd0e1;
+      --accent-fg: #0b1c1f;
+      --badge-bg: rgba(77, 208, 225, 0.14);
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f1f5f7;
+        --card: #ffffff;
+        --border: #dde7ec;
+        --fg: #12303a;
+        --muted: #5c7480;
+        --accent: #1b4f63;
+        --accent-fg: #ffffff;
+        --badge-bg: #e7f2f7;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      padding: 20px 16px 40px;
+    }
+
+    body.is-embed {
+      padding: 12px;
+      background: transparent;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .badge-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .meta-text {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .back-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.25;
+    }
+
+    .lede {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      max-width: 720px;
+    }
+
+    .lede code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--fg);
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stat-chip {
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .stat-chip .k { color: var(--muted); }
+    .stat-chip .v { font-weight: 700; color: var(--fg); margin-top: 2px; }
+
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .ctrl-btn.is-active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: transparent;
+    }
+
+    .seg-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .seg {
+      display: inline-flex;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--fg);
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg button.is-active {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .mobile-view-tabs {
+      display: none;
+      justify-content: center;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+      justify-items: center;
+    }
+
+    .preview-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .col-header {
+      width: 100%;
+      max-width: 450px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+    }
+
+    .col-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .dot-bug { background: var(--danger); }
+    .dot-fix { background: var(--success); }
+
+    .notes-card {
+      width: 100%;
+      max-width: 450px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .notes-card .heading {
+      font-weight: 700;
+      color: var(--fg);
+    }
+
+    .notes-card strong {
+      color: var(--fg);
+    }
+
+    @media (max-width: 980px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+      .mobile-view-tabs {
+        display: flex;
+      }
+      .compare-grid[data-mobile-view="after"] .col-before { display: none; }
+      .compare-grid[data-mobile-view="before"] .col-after { display: none; }
+    }
+
+    /* Simulated phone palette tokens scoped ONLY to .phone-screen */
+    .phone-screen.app-dark {
+      --app-surface: #1D1B1A;
+      --app-card: #2D2827;
+      --app-border: #443E3C;
+      --app-primary: #4DD0E1;
+      --app-secondary: #80D8D6;
+      --app-text: #F1EDE9;
+      --app-text-sec: #CFD8DC;
+      --app-on-primary: #1D1B1A;
+      --app-day-badge-bg: rgba(77, 208, 225, 0.15);
+      --app-pill-bg: #1B3D40;
+      --app-pill-border: #443E3C;
+      --app-pill-active-border: #4DD0E1;
+      --app-rail-track: rgba(77, 208, 225, 0.20);
+      --app-rail-tick: rgba(77, 208, 225, 0.45);
+      --app-verse-num: #80D8D6;
+      --app-footnote-bg: #383230;
+      --app-shadow: rgba(0, 0, 0, 0.30);
+    }
+
+    .phone-screen.app-light {
+      --app-surface: #F7FAFC;
+      --app-card: #FFFFFF;
+      --app-border: #DDE7EC;
+      --app-primary: #1B4F63;
+      --app-secondary: #2A6E88;
+      --app-text: #12303A;
+      --app-text-sec: #5C7480;
+      --app-on-primary: #FFFFFF;
+      --app-day-badge-bg: rgba(27, 79, 99, 0.08);
+      --app-pill-bg: #E7F2F7;
+      --app-pill-border: #DDE7EC;
+      --app-pill-active-border: #2A6E88;
+      --app-rail-track: rgba(42, 110, 136, 0.16);
+      --app-rail-tick: rgba(42, 110, 136, 0.36);
+      --app-verse-num: #2A6E88;
+      --app-footnote-bg: #E7F2F7;
+      --app-shadow: rgba(18, 48, 58, 0.08);
+    }
+
+    .phone-shell {
+      border-radius: 36px;
+      padding: 10px;
+      background: #141312;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+      max-width: 100%;
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .phone-screen {
+      border-radius: 26px;
+      overflow: hidden;
+      background: var(--app-surface);
+      color: var(--app-text);
+      height: 750px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      user-select: none;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .app-serif {
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .audio-drawer-wrap {
+      overflow: hidden;
+      transition: max-height 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+    }
+    .audio-drawer-wrap.is-open { max-height: 72px; opacity: 1; }
+    .audio-drawer-wrap.is-closed { max-height: 0px; opacity: 0; }
+
+    .audio-panel-card {
+      margin: 2px 12px 8px 12px;
+      padding: 7px 10px;
+      background: var(--app-card);
+      border: 1px solid var(--app-border);
+      border-radius: 16px;
+      box-shadow: 0 2px 6px var(--app-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .timeline-rail {
+      position: absolute;
+      left: 10px;
+      top: 14px;
+      bottom: 14px;
+      width: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 20;
+    }
+
+    .timeline-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .timeline-bubble {
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 150ms ease;
+    }
+    .timeline-bubble:hover { transform: scale(1.06); }
+
+    .timeline-connector {
+      width: 3px;
+      height: 10px;
+    }
+
+    .vertical-audio-rail {
+      position: absolute;
+      top: 10px;
+      bottom: 14px;
+      right: 0px;
+      width: 28px;
+      z-index: 25;
+      cursor: ns-resize;
+      touch-action: none;
+    }
+
+    .eq-bar {
+      width: 2.5px;
+      border-radius: 2px;
+      background: var(--app-text);
+    }
+    .phone-screen.app-light .eq-bar { background: var(--app-primary); }
+
+    .guide-layer {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header (hidden in ?embed=1 mode) -->
+    <header id="standalone-header" class="panel-box">
+      <div class="header-row">
+        <div>
+          <div class="eyebrow-row">
+            <a class="back-link" href="../../">← All Previews</a>
+            <span class="meta-text">·</span>
+            <a class="badge-primary" href="https://trello.com/c/rCYxPRUC/289-audio-big-fix-on-plans" target="_blank" rel="noopener">Trello #289</a>
+            <span class="meta-text">PlanDayScreen · ReaderAudioControlPanel</span>
+          </div>
+          <h1>Audio Controls on Multi-Step Reading Plans — Before vs. After</h1>
+          <p class="lede">
+            Pixel-matched preview of the Flutter layout fix: hoisting <code>ReaderAudioControlPanel</code> directly below <code>AppScreenBar</code> above the timeline <code>Stack</code> and updating <code>leftContentPadding</code> from <code>48px</code> to <code>56px</code>.
+          </p>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-chip">
+            <div class="k">Overlap Fix</div>
+            <div class="v">Hoisted above Stack</div>
+          </div>
+          <div class="stat-chip">
+            <div class="k">Timeline Gutter</div>
+            <div class="v">48px → 56px</div>
+          </div>
+          <div class="stat-chip">
+            <div class="k">Rail Scrub Sync</div>
+            <div class="v">Live timestamp</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Controls Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button id="btn-drawer" type="button" class="ctrl-btn is-active">Audio Drawer: Expanded</button>
+        <button id="btn-theme" type="button" class="ctrl-btn">App Theme: Dark</button>
+        <button id="btn-verse-bar" type="button" class="ctrl-btn is-active">Verse Sync Bar: On</button>
+        <button id="btn-guides" type="button" class="ctrl-btn">Pixel Guides: Off</button>
+        <button id="btn-copy-link" type="button" class="ctrl-btn">Copy Share Link</button>
+      </div>
+
+      <div class="toolbar-group">
+        <div class="seg-wrap">
+          <span>Step:</span>
+          <div class="seg" id="step-switcher">
+            <button type="button" data-step="0">1</button>
+            <button type="button" data-step="1">2</button>
+            <button type="button" data-step="2">3</button>
+            <button type="button" data-step="3">4</button>
+          </div>
+        </div>
+        <div class="seg-wrap">
+          <span>Width:</span>
+          <div class="seg" id="width-switcher">
+            <button type="button" data-width="360">360px</button>
+            <button type="button" data-width="390">390px</button>
+            <button type="button" data-width="430">430px</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Comparison Switcher (< 980px) -->
+    <div class="mobile-view-tabs">
+      <div class="seg" id="mobile-view-switcher">
+        <button type="button" data-mview="after" class="is-active">After (Fixed)</button>
+        <button type="button" data-mview="before">Before (Bug)</button>
+        <button type="button" data-mview="both">Both</button>
+      </div>
+    </div>
+
+    <!-- Side-by-Side Phones -->
+    <section id="compare-grid" class="compare-grid" data-mobile-view="after">
+      <div class="preview-col col-before">
+        <div class="col-header">
+          <div class="col-title"><span class="dot dot-bug"></span>Before (Bug)</div>
+          <span class="meta-text">Panel inside Stack · leftPadding 48px</span>
+        </div>
+        <div id="shell-before" class="phone-shell" style="width: 410px;">
+          <div id="screen-before" class="phone-screen app-dark"></div>
+        </div>
+        <div class="notes-card">
+          <div class="heading">Issues visible in Before:</div>
+          <div>1. <strong>Timeline bubble 2 covers 0:16</strong> because <code>ReaderAudioControlPanel</code> rendered below the chapter title inside <code>Positioned.fill</code> behind the left vertical timeline.</div>
+          <div>2. <strong>Active-verse bar (x = 37..40.5) collides</strong> with the timeline column (x = 10..42) at <code>leftContentPadding = 48px</code>.</div>
+        </div>
+      </div>
+
+      <div class="preview-col col-after">
+        <div class="col-header">
+          <div class="col-title"><span class="dot dot-fix"></span>After (Fixed)</div>
+          <span class="meta-text">Hoisted below AppBar · leftPadding 56px</span>
+        </div>
+        <div id="shell-after" class="phone-shell" style="width: 410px;">
+          <div id="screen-after" class="phone-screen app-dark"></div>
+        </div>
+        <div class="notes-card">
+          <div class="heading">Fixed behavior in After (interactive):</div>
+          <div>1. <strong>Full-width drawer directly beneath AppScreenBar</strong> pushes both timeline and title down smoothly — zero overlap at 360–430px widths.</div>
+          <div>2. <strong>56px leftContentPadding</strong> places the active-verse cyan bar at x = 45..48.5 (3px clear of timeline, 7.5px clear of text).</div>
+          <div>3. <strong>Drag the right-edge cyan rail</strong> to verify live timestamp scrub preview sync in the hoisted control bar.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const isEmbed = params.get('embed') === '1';
+    if (isEmbed) {
+      document.body.classList.add('is-embed');
+      document.getElementById('standalone-header').style.display = 'none';
+    }
+
+    const STEPS = [
+      {
+        title: 'Isaiah 1',
+        heading: 'Яһуда халқының күнәсі мен тәубеге шақыру',
+        completed: true,
+        verses: [
+          { num: '1', text: 'Яһуда патшалары Ұзия, Жотам, Ахаз және Езекияның билік құрған кездерінде Амос ұлы Ишаяға Яһуда мен Иерусалим туралы берілген аян:' },
+          { num: '2', text: '«Тыңда, көк аспан! Құлақ сал, жер-жаһан!\nЖаратқан Ие сөйлеп тұр:\nМен ұлдарымды өсіріп, тәрбиеледім,\nБірақ олар Маған қарсы шықты.' }
+        ]
+      },
+      {
+        title: 'Isaiah 2',
+        heading: 'Құдайға мойынсұнған халықтардың Сионда татуласуы',
+        completed: false,
+        verses: [
+          { num: '1', text: 'Құдайдың Яһуда елі мен Иерусалим қаласы туралы Амос ұлы Ишаяға аян арқылы білдірген хабары:' },
+          { num: '2', text: 'Кейінгі заманда [a] Жаратқан Иенің\n  Киелі үйі тұрған Сион тауы\n  Бастысы болады бар тау-төбелердің,\n  Бәрінен де оның атақ-даңқы\n  Әлдеқайда жоғары болып қалады.' },
+          { num: '3', text: 'Көптеген халықтар келіп: «Жүріңдер, Жаратқан Иенің тауына, Жақыптың Құдайының үйіне көтерілейік!» — дейді.' }
+        ]
+      },
+      {
+        title: 'Isaiah 3',
+        heading: 'Иерусалим мен Яһудаға төнген сот',
+        completed: false,
+        verses: [
+          { num: '1', text: 'Міне, Әлемнің Иесі — Құдіретті Жаратқан Ие Иерусалим мен Яһудадан барлық тірек пен сүйенішті — барлық нан мен су қорын алып қояды.' },
+          { num: '2', text: 'Батыр мен жауынгерді, би мен пайғамбарды, сәуегей мен ақсақалды,' }
+        ]
+      },
+      {
+        title: 'Isaiah 4',
+        heading: 'Сионның қалдығының жаңаруы',
+        completed: false,
+        verses: [
+          { num: '1', text: 'Сол күні жеті әйел бір еркекті ұстап алып: «Өз нанымызды жеп, өз киімімізді киеміз, тек сенің атыңмен аталайықшы, масқарамызды кетірші», — дейді.' },
+          { num: '2', text: 'Сол күні Жаратқан Иенің Өскіні әсем де даңқты болады, ал елдің өнімі Исраилдің аман қалғандарына мақтаныш пен көрік береді.' }
+        ]
+      }
+    ];
+
+    const state = {
+      dark: params.get('theme') !== 'light',
+      expanded: params.get('drawer') !== 'closed',
+      playing: true,
+      activeStep: Math.min(3, Math.max(0, Number(params.get('step') ?? 1) || 1)),
+      speedIdx: 0,
+      speeds: ['1×', '1.5×', '2×'],
+      durationSec: 214,
+      positionSec: 16,
+      scrubSec: null,
+      showVerseBar: params.get('bar') !== '0',
+      showGuides: params.get('guides') === '1',
+      phoneWidth: [360, 390, 430].includes(Number(params.get('w'))) ? Number(params.get('w')) : 390,
+      audioStopped: false,
+      mobileView: 'after'
+    };
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.round(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${String(r).padStart(2, '0')}`;
+    }
+
+    function activeVerseForTime(sec, step) {
+      const frac = sec / state.durationSec;
+      const idx = Math.min(step.verses.length - 1, Math.floor(frac * step.verses.length));
+      return step.verses[idx].num;
+    }
+
+    function buildAudioControlPanelHTML(variant) {
+      const displaySec = state.scrubSec !== null ? state.scrubSec : state.positionSec;
+      const timeText = formatTime(displaySec);
+      const speedText = state.speeds[state.speedIdx];
+      const showOverlapGuide = variant === 'before' && state.showGuides && state.expanded && !state.audioStopped;
+
+      return `
+        <div class="audio-drawer-wrap ${state.expanded && !state.audioStopped ? 'is-open' : 'is-closed'}" style="position:relative;">
+          <div class="audio-panel-card" style="position:relative;">
+            ${showOverlapGuide ? `
+              <div style="position:absolute; left:-2px; top:-1px; bottom:-1px; width:34px; background:rgba(239,68,68,0.28); border:1.5px dashed #ef4444; border-radius:12px; pointer-events:none; z-index:5;"></div>
+            ` : ''}
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="min-width:36px; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--app-text-sec);">${timeText}</span>
+              <button data-action="speed" type="button" style="padding:4px 7px; border-radius:8px; background:var(--app-surface); border:1px solid var(--app-border); color:var(--app-text); font-size:12px; font-weight:700; cursor:pointer;">${speedText}</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button data-action="rw" type="button" style="padding:6px; border-radius:8px; background:transparent; border:none; color:var(--app-text); font-size:12px; font-weight:700; cursor:pointer;">-10s</button>
+              <button data-action="playpause" type="button" style="width:40px; height:40px; border-radius:9999px; background:var(--app-primary); color:var(--app-on-primary); border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 1px 4px var(--app-shadow);">
+                ${state.playing
+                  ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>`
+                  : `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>`
+                }
+              </button>
+              <button data-action="ff" type="button" style="padding:6px; border-radius:8px; background:transparent; border:none; color:var(--app-text); font-size:12px; font-weight:700; cursor:pointer;">+10s</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:2px;">
+              <button data-action="stop" type="button" title="Stop audio" style="width:32px; height:32px; border:none; background:transparent; color:var(--app-text-sec); display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:8px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+              </button>
+              <button type="button" title="Download audio" style="width:32px; height:32px; border:none; background:transparent; color:var(--app-text-sec); display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:8px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildTimelineHTML() {
+      const glowColor = state.dark ? 'rgba(77,208,225,0.18)' : 'rgba(27,79,99,0.18)';
+      return `
+        <div class="timeline-rail">
+          ${STEPS.map((s, idx) => {
+            const isActive = idx === state.activeStep;
+            const isDone = s.completed;
+            const prevDone = idx > 0 && STEPS[idx - 1].completed;
+            const size = isActive ? 32 : 28;
+            const borderW = isActive ? 2 : 1;
+            const bg = isActive ? 'var(--app-card)' : (isDone ? 'var(--app-primary)' : 'var(--app-card)');
+            const borderColor = isActive ? 'var(--app-primary)' : (isDone ? 'var(--app-primary)' : 'var(--app-border)');
+            const glow = isActive ? `box-shadow: 0 0 0 4px ${glowColor};` : '';
+            const content = isDone
+              ? `<svg width="${isActive ? 16 : 15}" height="${isActive ? 16 : 15}" viewBox="0 0 24 24" fill="none" stroke="${isActive ? 'var(--app-primary)' : 'var(--app-on-primary)'}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
+              : `<span style="font-size:${isActive ? 14 : 12}px; font-weight:700; color:${isActive ? 'var(--app-primary)' : 'var(--app-text-sec)'}; opacity:${isActive ? 1 : 0.72};">${idx + 1}</span>`;
+
+            return `
+              <div class="timeline-node">
+                ${idx > 0 ? `<div class="timeline-connector" style="background:${prevDone ? 'var(--app-primary)' : 'var(--app-border)'};"></div>` : ''}
+                <div class="timeline-bubble" data-action="step" data-step-idx="${idx}"
+                  style="width:${size}px; height:${size}px; background:${bg}; border:${borderW}px solid ${borderColor}; ${glow}">
+                  ${content}
+                </div>
+                ${idx < STEPS.length - 1 ? `<div class="timeline-connector" style="background:${isDone ? 'var(--app-primary)' : 'var(--app-border)'};"></div>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function buildVerticalAudioRailHTML(variant, step) {
+      if (state.audioStopped) return '';
+      const effSec = state.scrubSec !== null ? state.scrubSec : state.positionSec;
+      const pct = Math.max(0, Math.min(1, effSec / state.durationSec));
+      const pctStr = (pct * 100).toFixed(2);
+      const isDragging = state.scrubSec !== null;
+      const verseNum = activeVerseForTime(effSec, step);
+      const chapterNum = state.activeStep + 1;
+
+      return `
+        <div class="vertical-audio-rail" data-rail="${variant}" title="Drag vertically to scrub audio">
+          <div style="position:absolute; right:7px; top:0; bottom:0; width:4px; border-radius:2px; background:var(--app-rail-track);"></div>
+          <div style="position:absolute; right:7px; top:0; height:${pctStr}%; width:4px; border-radius:2px; background:var(--app-primary);"></div>
+          ${step.verses.map((v, i) => {
+            const tickPct = (i / step.verses.length) * 100;
+            const active = v.num === verseNum;
+            return `<div style="position:absolute; right:${active ? 4.2 : 6}px; top:${tickPct}%; width:${active ? 9.5 : 6}px; height:2px; border-radius:1px; background:${active ? 'var(--app-primary)' : 'var(--app-rail-tick)'};"></div>`;
+          }).join('')}
+          <div style="position:absolute; right:${isDragging ? 1 : 2.8}px; top:calc(${pctStr}% - ${isDragging ? 8 : 6.2}px); width:${isDragging ? 16 : 12.4}px; height:${isDragging ? 16 : 12.4}px; border-radius:9999px; background:var(--app-primary); border:2px solid var(--app-surface); box-shadow:0 1px 4px var(--app-shadow);"></div>
+          ${isDragging ? `
+            <div style="position:absolute; right:34px; top:calc(${pctStr}% - 14px); background:var(--app-primary); color:var(--app-on-primary); padding:4px 10px; border-radius:14px; font-size:12px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; box-shadow:0 2px 8px var(--app-shadow);">
+              ${chapterNum}:${verseNum} · ${formatTime(effSec)}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderPhone(variant) {
+      const container = document.getElementById(`screen-${variant}`);
+      container.className = `phone-screen ${state.dark ? 'app-dark' : 'app-light'}`;
+
+      const isBefore = variant === 'before';
+      const leftPad = isBefore ? 48 : 56;
+      const step = STEPS[state.activeStep];
+      const effSec = state.scrubSec !== null ? state.scrubSec : state.positionSec;
+      const activeVerseNum = state.showVerseBar && !state.audioStopped ? activeVerseForTime(effSec, step) : null;
+      const eqHeights = state.playing ? [11, 6, 13] : [4, 4, 4];
+
+      const toolbarTriggerHTML = state.audioStopped
+        ? `<button data-action="start-audio" type="button" title="Start audio" style="width:40px; height:40px; border:none; background:transparent; color:var(--app-text); display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:9999px;">
+             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+           </button>`
+        : `<button data-action="toggle-drawer" type="button" title="Toggle audio control bar"
+             style="height:34px; min-width:54px; padding:0 10px; border-radius:17px; background:var(--app-pill-bg); border:1px solid ${state.expanded ? 'var(--app-pill-active-border)' : 'var(--app-pill-border)'}; display:flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; color:${state.dark ? 'var(--app-text)' : 'var(--app-primary)'};">
+             <span style="display:flex; align-items:flex-end; gap:2.5px; height:14px;">
+               <span class="eq-bar" style="height:${eqHeights[0]}px;"></span>
+               <span class="eq-bar" style="height:${eqHeights[1]}px;"></span>
+               <span class="eq-bar" style="height:${eqHeights[2]}px;"></span>
+             </span>
+             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(${state.expanded ? 180 : 0}deg); transition:transform 180ms ease;">
+               <path d="M7 10l5 5 5-5z"/>
+             </svg>
+           </button>`;
+
+      const versesHTML = step.verses.map((v) => {
+        const isActive = activeVerseNum === v.num;
+        const formattedText = v.text
+          .replace('[a]', `<span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:5px; background:var(--app-footnote-bg); border:1px solid var(--app-border); color:var(--app-verse-num); font-family:system-ui,sans-serif; font-size:12px; font-weight:700; vertical-align:middle; margin:0 3px;">a</span>`)
+          .replace(/\n/g, '<br/>');
+
+        return `
+          <div style="position:relative; padding: 8px 0; font-size:17px; line-height:1.62; color:var(--app-text);" class="app-serif">
+            ${isActive ? `<div style="position:absolute; left:-11px; top:10px; bottom:10px; width:3.5px; border-radius:2px; background:var(--app-primary);"></div>` : ''}
+            <span style="font-family:system-ui,sans-serif; font-size:14px; font-weight:${isActive ? 800 : 700}; color:${isActive ? 'var(--app-primary)' : 'var(--app-verse-num)'}; margin-right:5px;">${v.num}</span>${formattedText}
+          </div>
+        `;
+      }).join('');
+
+      const guidesHTML = state.showGuides ? `
+        <div class="guide-layer">
+          <div style="position:absolute; left:10px; top:${!isBefore && state.expanded && !state.audioStopped ? 156 : 94}px; bottom:74px; width:32px; background:rgba(59,130,246,0.12); border-left:1px dashed #3b82f6; border-right:1px dashed #3b82f6;"></div>
+          <div style="position:absolute; left:${leftPad}px; top:${!isBefore && state.expanded && !state.audioStopped ? 156 : 94}px; bottom:74px; width:1px; border-left:1px dashed ${isBefore ? '#ef4444' : '#10b981'};"></div>
+          <div style="position:absolute; left:${leftPad + 6}px; bottom:84px; padding:3px 7px; border-radius:6px; font-size:12px; font-weight:700; background:${isBefore ? 'rgba(239,68,68,0.92)' : 'rgba(16,185,129,0.92)'}; color:#ffffff;">
+            ${isBefore ? 'left: 48px · bar x=37..40.5 (collision!)' : 'left: 56px · bar x=45..48.5 (clear of x=42)'}
+          </div>
+          ${isBefore && state.expanded && !state.audioStopped ? `
+            <div style="position:absolute; left:52px; top:154px; padding:3px 7px; border-radius:6px; font-size:12px; font-weight:700; background:rgba(239,68,68,0.94); color:#ffffff;">← Step 2 covers 0:16</div>
+          ` : ''}
+          ${!isBefore && state.expanded && !state.audioStopped ? `
+            <div style="position:absolute; right:16px; top:154px; padding:3px 7px; border-radius:6px; font-size:12px; font-weight:700; background:rgba(16,185,129,0.94); color:#ffffff;">↑ Panel hoisted above timeline</div>
+          ` : ''}
+        </div>
+      ` : '';
+
+      container.innerHTML = `
+        ${guidesHTML}
+        <div style="height:36px; padding:0 20px; display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:600; color:var(--app-text); flex-shrink:0;">
+          <span>0:15</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span>LTE</span>
+            <span style="display:inline-block; width:22px; height:11px; border:1.5px solid currentColor; border-radius:3px; padding:1.5px;">
+              <span style="display:block; width:100%; height:100%; background:currentColor; border-radius:1px;"></span>
+            </span>
+          </div>
+        </div>
+
+        <div style="height:56px; padding:0 8px 0 4px; display:flex; align-items:center; gap:6px; flex-shrink:0; background:var(--app-surface);">
+          <div style="width:40px; height:40px; display:flex; align-items:center; justify-content:center; color:var(--app-text); flex-shrink:0;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </div>
+          <div style="flex:1; min-width:0; display:flex; align-items:center; gap:8px;">
+            <div style="flex:1; min-width:0; font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--app-text);">Bible in a Year (Chronological)</div>
+            <div style="flex-shrink:0; padding:4px 10px; border-radius:20px; background:var(--app-day-badge-bg); color:var(--app-primary); font-size:12px; font-weight:700;">Day 190 of 365</div>
+          </div>
+          <div style="flex-shrink:0; padding-left:4px;">${toolbarTriggerHTML}</div>
+        </div>
+
+        ${!isBefore ? buildAudioControlPanelHTML('after') : ''}
+
+        <div style="flex:1; min-height:0; position:relative; display:flex; flex-direction:column;">
+          ${buildTimelineHTML()}
+          <div style="flex:1; min-height:0; display:flex; flex-direction:column;">
+            <div class="app-serif" style="padding: 16px 20px 10px ${leftPad}px; font-size:22px; font-weight:700; line-height:1.25; color:var(--app-text); flex-shrink:0;">${step.title}</div>
+            ${isBefore ? buildAudioControlPanelHTML('before') : ''}
+            <div style="flex:1; min-height:0; position:relative; overflow:hidden;">
+              <div style="height:100%; overflow-y:auto; padding: 4px 20px 28px ${leftPad}px;">
+                <div class="app-serif" style="text-align:center; font-size:21px; font-weight:700; line-height:1.35; margin:10px 0 16px 0; color:var(--app-text);">${step.heading}</div>
+                ${versesHTML}
+              </div>
+              ${buildVerticalAudioRailHTML(variant, step)}
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--app-card); border-top:1px solid var(--app-border); padding:10px 16px 14px 16px; flex-shrink:0;">
+          <button data-action="next-step" type="button" style="width:100%; height:48px; border-radius:14px; border:none; background:var(--app-primary); color:var(--app-on-primary); font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>${state.activeStep === STEPS.length - 1 ? 'Finish Day' : 'Completed • Next'}</span>
+          </button>
+        </div>
+      `;
+
+      wirePhoneInteractions(container);
+    }
+
+    function wirePhoneInteractions(container) {
+      container.querySelectorAll('[data-action="toggle-drawer"]').forEach((el) => {
+        el.onclick = () => { state.expanded = !state.expanded; renderAll(); };
+      });
+      container.querySelectorAll('[data-action="start-audio"]').forEach((el) => {
+        el.onclick = () => { state.audioStopped = false; state.playing = true; state.expanded = false; renderAll(); };
+      });
+      container.querySelectorAll('[data-action="playpause"]').forEach((el) => {
+        el.onclick = () => { state.playing = !state.playing; renderAll(); };
+      });
+      container.querySelectorAll('[data-action="rw"]').forEach((el) => {
+        el.onclick = () => { state.positionSec = Math.max(0, state.positionSec - 10); renderAll(); };
+      });
+      container.querySelectorAll('[data-action="ff"]').forEach((el) => {
+        el.onclick = () => { state.positionSec = Math.min(state.durationSec, state.positionSec + 10); renderAll(); };
+      });
+      container.querySelectorAll('[data-action="speed"]').forEach((el) => {
+        el.onclick = () => { state.speedIdx = (state.speedIdx + 1) % state.speeds.length; renderAll(); };
+      });
+      container.querySelectorAll('[data-action="stop"]').forEach((el) => {
+        el.onclick = () => { state.audioStopped = true; state.playing = false; state.expanded = false; state.scrubSec = null; renderAll(); };
+      });
+      container.querySelectorAll('[data-action="step"]').forEach((el) => {
+        el.onclick = () => { state.activeStep = Number(el.dataset.stepIdx); state.expanded = false; state.scrubSec = null; renderAll(); };
+      });
+      container.querySelectorAll('[data-action="next-step"]').forEach((el) => {
+        el.onclick = () => { state.activeStep = (state.activeStep + 1) % STEPS.length; state.expanded = false; state.scrubSec = null; renderAll(); };
+      });
+
+      container.querySelectorAll('[data-rail]').forEach((rail) => {
+        rail.onpointerdown = (e) => {
+          e.preventDefault();
+          const rect = rail.getBoundingClientRect();
+          const updateFromClientY = (clientY) => {
+            const frac = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+            state.scrubSec = Math.round(frac * state.durationSec);
+            renderAll();
+          };
+          updateFromClientY(e.clientY);
+
+          const onMove = (ev) => updateFromClientY(ev.clientY);
+          const onUp = () => {
+            if (state.scrubSec !== null) {
+              state.positionSec = state.scrubSec;
+              state.scrubSec = null;
+            }
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            window.removeEventListener('pointercancel', onUp);
+            renderAll();
+          };
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+          window.addEventListener('pointercancel', onUp);
+        };
+      });
+    }
+
+    function syncToolbar() {
+      const btnDrawer = document.getElementById('btn-drawer');
+      const isDrawerOpen = state.expanded && !state.audioStopped;
+      btnDrawer.textContent = state.audioStopped ? 'Audio: Stopped (Restart)' : (isDrawerOpen ? 'Audio Drawer: Expanded' : 'Audio Drawer: Collapsed');
+      btnDrawer.classList.toggle('is-active', isDrawerOpen);
+
+      document.getElementById('btn-theme').textContent = state.dark ? 'App Theme: Dark' : 'App Theme: Light';
+
+      const btnVerseBar = document.getElementById('btn-verse-bar');
+      btnVerseBar.textContent = state.showVerseBar ? 'Verse Sync Bar: On' : 'Verse Sync Bar: Off';
+      btnVerseBar.classList.toggle('is-active', state.showVerseBar);
+
+      const btnGuides = document.getElementById('btn-guides');
+      btnGuides.textContent = state.showGuides ? 'Pixel Guides: On' : 'Pixel Guides: Off';
+      btnGuides.classList.toggle('is-active', state.showGuides);
+
+      document.querySelectorAll('#step-switcher button').forEach((b) => {
+        b.classList.toggle('is-active', Number(b.dataset.step) === state.activeStep);
+      });
+      document.querySelectorAll('#width-switcher button').forEach((b) => {
+        b.classList.toggle('is-active', Number(b.dataset.width) === state.phoneWidth);
+      });
+      document.querySelectorAll('#mobile-view-switcher button').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.mview === state.mobileView);
+      });
+
+      document.getElementById('compare-grid').dataset.mobileView = state.mobileView;
+      document.getElementById('shell-before').style.width = `${state.phoneWidth + 20}px`;
+      document.getElementById('shell-after').style.width = `${state.phoneWidth + 20}px`;
+    }
+
+    function notifyParentHeight() {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: 'kk-preview:resize',
+          id: '289-plan-audio-fix',
+          height: document.documentElement.scrollHeight
+        }, '*');
+      }
+    }
+
+    function renderAll() {
+      syncToolbar();
+      renderPhone('before');
+      renderPhone('after');
+      notifyParentHeight();
+    }
+
+    document.getElementById('btn-drawer').onclick = () => {
+      if (state.audioStopped) { state.audioStopped = false; state.playing = true; state.expanded = true; }
+      else { state.expanded = !state.expanded; }
+      renderAll();
+    };
+    document.getElementById('btn-theme').onclick = () => { state.dark = !state.dark; renderAll(); };
+    document.getElementById('btn-verse-bar').onclick = () => { state.showVerseBar = !state.showVerseBar; renderAll(); };
+    document.getElementById('btn-guides').onclick = () => { state.showGuides = !state.showGuides; renderAll(); };
+    document.getElementById('btn-copy-link').onclick = (e) => {
+      const url = new URL(window.location.href);
+      url.searchParams.set('theme', state.dark ? 'dark' : 'light');
+      url.searchParams.set('drawer', state.expanded ? 'open' : 'closed');
+      url.searchParams.set('step', String(state.activeStep));
+      url.searchParams.set('bar', state.showVerseBar ? '1' : '0');
+      url.searchParams.set('guides', state.showGuides ? '1' : '0');
+      url.searchParams.set('w', String(state.phoneWidth));
+      navigator.clipboard?.writeText(url.href).then(() => {
+        const btn = e.currentTarget;
+        btn.textContent = 'Link Copied!';
+        setTimeout(() => { btn.textContent = 'Copy Share Link'; }, 1600);
+      });
+    };
+
+    document.querySelectorAll('#step-switcher button').forEach((b) => {
+      b.onclick = () => { state.activeStep = Number(b.dataset.step); renderAll(); };
+    });
+    document.querySelectorAll('#width-switcher button').forEach((b) => {
+      b.onclick = () => { state.phoneWidth = Number(b.dataset.width); renderAll(); };
+    });
+    document.querySelectorAll('#mobile-view-switcher button').forEach((b) => {
+      b.onclick = () => { state.mobileView = b.dataset.mview; renderAll(); };
+    });
+
+    window.addEventListener('resize', notifyParentHeight);
+    renderAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "hubTitle": "Kieli Kitap — Design Previews",
+  "integration": {
+    "embedQueryParam": "embed=1",
+    "resizeMessageType": "kk-preview:resize",
+    "staticRootHint": "Copy previews/<slug>/ into your Office Web public/previews/ folder or iframe the hosted preview URL with ?embed=1."
+  },
+  "previews": [
+    {
+      "id": "289-plan-audio-fix",
+      "slug": "289-plan-audio-fix",
+      "title": "Audio Controls on Multi-Step Reading Plans",
+      "trelloCard": "https://trello.com/c/rCYxPRUC/289-audio-big-fix-on-plans",
+      "trelloNumber": 289,
+      "screen": "PlanDayScreen",
+      "status": "testing-review",
+      "updatedAt": "2026-12-21",
+      "path": "previews/289-plan-audio-fix/",
+      "summary": "Hoists ReaderAudioControlPanel directly below AppScreenBar above the vertical stage timeline Stack and increases timeline leftContentPadding from 48px to 56px so active-verse gutter bars clear the timeline."
+    }
+  ]
+}
