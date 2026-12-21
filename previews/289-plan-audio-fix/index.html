@@ -52,7 +52,7 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     .panel-box {
@@ -112,7 +112,7 @@
       font-size: 13.5px;
       line-height: 1.5;
       color: var(--muted);
-      max-width: 720px;
+      max-width: 740px;
     }
 
     .lede code {
@@ -148,6 +148,12 @@
       border-radius: 16px;
       padding: 12px 14px;
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toolbar-row {
+      display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
@@ -159,6 +165,13 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
+    }
+
+    .state-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 2px;
     }
 
     .ctrl-btn {
@@ -190,6 +203,7 @@
 
     .seg {
       display: inline-flex;
+      flex-wrap: wrap;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--bg);
@@ -204,6 +218,7 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .seg button.is-active {
@@ -303,6 +318,7 @@
       --app-secondary: #80D8D6;
       --app-text: #F1EDE9;
       --app-text-sec: #CFD8DC;
+      --app-text-disabled: rgba(241, 237, 233, 0.45);
       --app-on-primary: #1D1B1A;
       --app-day-badge-bg: rgba(77, 208, 225, 0.15);
       --app-pill-bg: #1B3D40;
@@ -313,6 +329,7 @@
       --app-verse-num: #80D8D6;
       --app-footnote-bg: #383230;
       --app-shadow: rgba(0, 0, 0, 0.30);
+      --app-error: #BA1A1A;
     }
 
     .phone-screen.app-light {
@@ -323,6 +340,7 @@
       --app-secondary: #2A6E88;
       --app-text: #12303A;
       --app-text-sec: #5C7480;
+      --app-text-disabled: rgba(27, 79, 99, 0.45);
       --app-on-primary: #FFFFFF;
       --app-day-badge-bg: rgba(27, 79, 99, 0.08);
       --app-pill-bg: #E7F2F7;
@@ -333,6 +351,7 @@
       --app-verse-num: #2A6E88;
       --app-footnote-bg: #E7F2F7;
       --app-shadow: rgba(18, 48, 58, 0.08);
+      --app-error: #BA1A1A;
     }
 
     .phone-shell {
@@ -349,7 +368,7 @@
       overflow: hidden;
       background: var(--app-surface);
       color: var(--app-text);
-      height: 750px;
+      height: 760px;
       display: flex;
       flex-direction: column;
       position: relative;
@@ -363,9 +382,9 @@
 
     .audio-drawer-wrap {
       overflow: hidden;
-      transition: max-height 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+      transition: max-height 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
     }
-    .audio-drawer-wrap.is-open { max-height: 72px; opacity: 1; }
+    .audio-drawer-wrap.is-open { max-height: 76px; opacity: 1; }
     .audio-drawer-wrap.is-closed { max-height: 0px; opacity: 0; }
 
     .audio-panel-card {
@@ -429,14 +448,77 @@
       width: 2.5px;
       border-radius: 2px;
       background: var(--app-text);
+      transition: height 150ms ease-in-out;
     }
     .phone-screen.app-light .eq-bar { background: var(--app-primary); }
+
+    @keyframes kk-spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinner {
+      border-radius: 9999px;
+      border-style: solid;
+      border-right-color: transparent !important;
+      animation: kk-spin 0.8s linear infinite;
+    }
+
+    @keyframes kk-rail-shimmer {
+      0% { top: -28%; }
+      100% { top: 100%; }
+    }
+    .rail-shimmer-band {
+      position: absolute;
+      left: 0;
+      width: 4px;
+      height: 28%;
+      border-radius: 2px;
+      background: var(--app-primary);
+      animation: kk-rail-shimmer 1.15s linear infinite;
+    }
 
     .guide-layer {
       pointer-events: none;
       position: absolute;
       inset: 0;
       z-index: 40;
+    }
+
+    .snackbar {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 84px;
+      z-index: 35;
+      background: var(--app-error);
+      color: #ffffff;
+      padding: 11px 14px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .snackbar button {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--success);
+      display: inline-block;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
     }
   </style>
 </head>
@@ -450,57 +532,75 @@
             <a class="back-link" href="../../">← All Previews</a>
             <span class="meta-text">·</span>
             <a class="badge-primary" href="https://trello.com/c/rCYxPRUC/289-audio-big-fix-on-plans" target="_blank" rel="noopener">Trello #289</a>
-            <span class="meta-text">PlanDayScreen · ReaderAudioControlPanel</span>
+            <a class="back-link" href="https://github.com/kielikitap/kieli-kitap-app/pull/132" target="_blank" rel="noopener">PR #132 ↗</a>
+            <span class="meta-text">· PlanDayScreen · 3-Stage Audio UI</span>
           </div>
-          <h1>Audio Controls on Multi-Step Reading Plans — Before vs. After</h1>
+          <h1>Audio Playing UI &amp; Layout Fix on Reading Plans — Before vs. After</h1>
           <p class="lede">
-            Pixel-matched preview of the Flutter layout fix: hoisting <code>ReaderAudioControlPanel</code> directly below <code>AppScreenBar</code> above the timeline <code>Stack</code> and updating <code>leftContentPadding</code> from <code>48px</code> to <code>56px</code>.
+            Live interactive simulation of all reading-plan audio states (<strong>Idle</strong>, <strong>0 ms Loading</strong>, <strong>Playing — Collapsed</strong>, <strong>Playing — Expanded</strong>, <strong>Paused</strong>, <strong>Error</strong>) with animated equalizer, advancing verse highlight bar, and draggable right-edge scrubbing rail.
           </p>
         </div>
 
         <div class="stats-row">
           <div class="stat-chip">
-            <div class="k">Overlap Fix</div>
+            <div class="k">Stage 2 Drawer</div>
             <div class="v">Hoisted above Stack</div>
           </div>
           <div class="stat-chip">
-            <div class="k">Timeline Gutter</div>
+            <div class="k">Active Verse Gutter</div>
             <div class="v">48px → 56px</div>
           </div>
           <div class="stat-chip">
-            <div class="k">Rail Scrub Sync</div>
-            <div class="v">Live timestamp</div>
+            <div class="k">Playback Simulation</div>
+            <div class="v" id="live-status-chip"><span class="live-dot"></span> Playing live</div>
           </div>
         </div>
       </div>
     </header>
 
-    <!-- Controls Toolbar -->
+    <!-- Interactive Controls Toolbar -->
     <div class="toolbar">
-      <div class="toolbar-group">
-        <button id="btn-drawer" type="button" class="ctrl-btn is-active">Audio Drawer: Expanded</button>
-        <button id="btn-theme" type="button" class="ctrl-btn">App Theme: Dark</button>
-        <button id="btn-verse-bar" type="button" class="ctrl-btn is-active">Verse Sync Bar: On</button>
-        <button id="btn-guides" type="button" class="ctrl-btn">Pixel Guides: Off</button>
-        <button id="btn-copy-link" type="button" class="ctrl-btn">Copy Share Link</button>
-      </div>
-
-      <div class="toolbar-group">
-        <div class="seg-wrap">
-          <span>Step:</span>
-          <div class="seg" id="step-switcher">
-            <button type="button" data-step="0">1</button>
-            <button type="button" data-step="1">2</button>
-            <button type="button" data-step="2">3</button>
-            <button type="button" data-step="3">4</button>
+      <!-- Row 1: Audio UI State Presets -->
+      <div class="toolbar-row">
+        <div class="toolbar-group">
+          <span class="state-label">Audio UI State:</span>
+          <div class="seg" id="audio-state-switcher">
+            <button type="button" data-astate="idle">Idle (Stage 0)</button>
+            <button type="button" data-astate="loading">Loading</button>
+            <button type="button" data-astate="playing-collapsed">Playing (Collapsed)</button>
+            <button type="button" data-astate="playing-expanded">Playing (Expanded)</button>
+            <button type="button" data-astate="paused">Paused</button>
+            <button type="button" data-astate="error">Error</button>
           </div>
         </div>
-        <div class="seg-wrap">
-          <span>Width:</span>
-          <div class="seg" id="width-switcher">
-            <button type="button" data-width="360">360px</button>
-            <button type="button" data-width="390">390px</button>
-            <button type="button" data-width="430">430px</button>
+      </div>
+
+      <!-- Row 2: Visual / Layout Controls -->
+      <div class="toolbar-row">
+        <div class="toolbar-group">
+          <button id="btn-theme" type="button" class="ctrl-btn">App Theme: Dark</button>
+          <button id="btn-verse-bar" type="button" class="ctrl-btn is-active">Verse Sync Bar: On</button>
+          <button id="btn-guides" type="button" class="ctrl-btn">Pixel Guides: Off</button>
+          <button id="btn-copy-link" type="button" class="ctrl-btn">Copy Share Link</button>
+        </div>
+
+        <div class="toolbar-group">
+          <div class="seg-wrap">
+            <span>Step:</span>
+            <div class="seg" id="step-switcher">
+              <button type="button" data-step="0">1</button>
+              <button type="button" data-step="1">2</button>
+              <button type="button" data-step="2">3</button>
+              <button type="button" data-step="3">4</button>
+            </div>
+          </div>
+          <div class="seg-wrap">
+            <span>Width:</span>
+            <div class="seg" id="width-switcher">
+              <button type="button" data-width="360">360px</button>
+              <button type="button" data-width="390">390px</button>
+              <button type="button" data-width="430">430px</button>
+            </div>
           </div>
         </div>
       </div>
@@ -527,8 +627,8 @@
         </div>
         <div class="notes-card">
           <div class="heading">Issues visible in Before:</div>
-          <div>1. <strong>Timeline bubble 2 covers 0:16</strong> because <code>ReaderAudioControlPanel</code> rendered below the chapter title inside <code>Positioned.fill</code> behind the left vertical timeline.</div>
-          <div>2. <strong>Active-verse bar (x = 37..40.5) collides</strong> with the timeline column (x = 10..42) at <code>leftContentPadding = 48px</code>.</div>
+          <div>1. <strong>Playing (Expanded):</strong> Step bubble <code>2</code> overlaps <code>0:16</code> on the left side of <code>ReaderAudioControlPanel</code>.</div>
+          <div>2. <strong>Playing (Collapsed &amp; Expanded):</strong> Active-verse cyan bar (<code>x = 37..40.5</code>) paints behind/inside the <code>x = 10..42</code> vertical stage timeline.</div>
         </div>
       </div>
 
@@ -541,10 +641,10 @@
           <div id="screen-after" class="phone-screen app-dark"></div>
         </div>
         <div class="notes-card">
-          <div class="heading">Fixed behavior in After (interactive):</div>
-          <div>1. <strong>Full-width drawer directly beneath AppScreenBar</strong> pushes both timeline and title down smoothly — zero overlap at 360–430px widths.</div>
-          <div>2. <strong>56px leftContentPadding</strong> places the active-verse cyan bar at x = 45..48.5 (3px clear of timeline, 7.5px clear of text).</div>
-          <div>3. <strong>Drag the right-edge cyan rail</strong> to verify live timestamp scrub preview sync in the hoisted control bar.</div>
+          <div class="heading">Fixed Playing UI in After (try clicking inside the phone):</div>
+          <div>1. <strong>Tap <code>[ılı ▾]</code> / <code>[ılı ▴]</code></strong> in the top bar to switch between clean <strong>Playing (Collapsed)</strong> and hoisted <strong>Playing (Expanded)</strong> — zero overlap with step bubbles.</div>
+          <div>2. <strong>Watch live playback:</strong> equalizer bars animate, elapsed time counts up at <code>1×/1.5×/2×</code>, the right-edge cyan rail glides down, and the left-gutter verse highlight bar advances cleanly at <code>x = 45..48.5</code>.</div>
+          <div>3. <strong>Try Loading / Error / Drag-to-Scrub</strong> on the right-edge cyan rail to verify shimmer, retry UI, and live timestamp sync.</div>
         </div>
       </div>
     </section>
@@ -558,14 +658,22 @@
       document.getElementById('standalone-header').style.display = 'none';
     }
 
+    const EQ_FRAMES = [
+      [11, 6, 13],
+      [6, 13, 8],
+      [13, 8, 5],
+      [8, 11, 12]
+    ];
+
     const STEPS = [
       {
         title: 'Isaiah 1',
         heading: 'Яһуда халқының күнәсі мен тәубеге шақыру',
         completed: true,
         verses: [
-          { num: '1', text: 'Яһуда патшалары Ұзия, Жотам, Ахаз және Езекияның билік құрған кездерінде Амос ұлы Ишаяға Яһуда мен Иерусалим туралы берілген аян:' },
-          { num: '2', text: '«Тыңда, көк аспан! Құлақ сал, жер-жаһан!\nЖаратқан Ие сөйлеп тұр:\nМен ұлдарымды өсіріп, тәрбиеледім,\nБірақ олар Маған қарсы шықты.' }
+          { num: '1', startSec: 0, text: 'Яһуда патшалары Ұзия, Жотам, Ахаз және Езекияның билік құрған кездерінде Амос ұлы Ишаяға Яһуда мен Иерусалим туралы берілген аян:' },
+          { num: '2', startSec: 12, text: '«Тыңда, көк аспан! Құлақ сал, жер-жаһан!\nЖаратқан Ие сөйлеп тұр:\nМен ұлдарымды өсіріп, тәрбиеледім,\nБірақ олар Маған қарсы шықты.' },
+          { num: '3', startSec: 26, text: 'Өгіз өз иесін, есек қожайынының ақырын біледі,\nАл Исраил Мені білмейді,\nХалқым түсінбейді».' }
         ]
       },
       {
@@ -573,9 +681,10 @@
         heading: 'Құдайға мойынсұнған халықтардың Сионда татуласуы',
         completed: false,
         verses: [
-          { num: '1', text: 'Құдайдың Яһуда елі мен Иерусалим қаласы туралы Амос ұлы Ишаяға аян арқылы білдірген хабары:' },
-          { num: '2', text: 'Кейінгі заманда [a] Жаратқан Иенің\n  Киелі үйі тұрған Сион тауы\n  Бастысы болады бар тау-төбелердің,\n  Бәрінен де оның атақ-даңқы\n  Әлдеқайда жоғары болып қалады.' },
-          { num: '3', text: 'Көптеген халықтар келіп: «Жүріңдер, Жаратқан Иенің тауына, Жақыптың Құдайының үйіне көтерілейік!» — дейді.' }
+          { num: '1', startSec: 0, text: 'Құдайдың Яһуда елі мен Иерусалим қаласы туралы Амос ұлы Ишаяға аян арқылы білдірген хабары:' },
+          { num: '2', startSec: 12, text: 'Кейінгі заманда [a] Жаратқан Иенің\n  Киелі үйі тұрған Сион тауы\n  Бастысы болады бар тау-төбелердің,\n  Бәрінен де оның атақ-даңқы\n  Әлдеқайда жоғары болып қалады.' },
+          { num: '3', startSec: 28, text: 'Көптеген халықтар келіп: «Жүріңдер, Жаратқан Иенің тауына, Жақыптың Құдайының үйіне көтерілейік! Ол бізге Өз жолдарын үйретсін, біз Оның соқпақтарымен жүрейік!» — дейді.' },
+          { num: '4', startSec: 46, text: 'Ол халықтар арасында төрелік етіп, көптеген елдердің дауын шешеді. Олар семсерлерінен соқаның тісін, найзаларынан орақ соғады.' }
         ]
       },
       {
@@ -583,8 +692,9 @@
         heading: 'Иерусалим мен Яһудаға төнген сот',
         completed: false,
         verses: [
-          { num: '1', text: 'Міне, Әлемнің Иесі — Құдіретті Жаратқан Ие Иерусалим мен Яһудадан барлық тірек пен сүйенішті — барлық нан мен су қорын алып қояды.' },
-          { num: '2', text: 'Батыр мен жауынгерді, би мен пайғамбарды, сәуегей мен ақсақалды,' }
+          { num: '1', startSec: 0, text: 'Міне, Әлемнің Иесі — Құдіретті Жаратқан Ие Иерусалим мен Яһудадан барлық тірек пен сүйенішті — барлық нан мен су қорын алып қояды.' },
+          { num: '2', startSec: 14, text: 'Батыр мен жауынгерді, би мен пайғамбарды, сәуегей мен ақсақалды,' },
+          { num: '3', startSec: 26, text: 'Елубасы мен құрметті кісіні, кеңесшіні, шебер ұста мен шешенді алып кетеді.' }
         ]
       },
       {
@@ -592,70 +702,150 @@
         heading: 'Сионның қалдығының жаңаруы',
         completed: false,
         verses: [
-          { num: '1', text: 'Сол күні жеті әйел бір еркекті ұстап алып: «Өз нанымызды жеп, өз киімімізді киеміз, тек сенің атыңмен аталайықшы, масқарамызды кетірші», — дейді.' },
-          { num: '2', text: 'Сол күні Жаратқан Иенің Өскіні әсем де даңқты болады, ал елдің өнімі Исраилдің аман қалғандарына мақтаныш пен көрік береді.' }
+          { num: '1', startSec: 0, text: 'Сол күні жеті әйел бір еркекті ұстап алып: «Өз нанымызды жеп, өз киімімізді киеміз, тек сенің атыңмен аталайықшы, масқарамызды кетірші», — дейді.' },
+          { num: '2', startSec: 16, text: 'Сол күні Жаратқан Иенің Өскіні әсем де даңқты болады, ал елдің өнімі Исраилдің аман қалғандарына мақтаныш пен көрік береді.' }
         ]
       }
     ];
 
+    const initialPreset = params.get('state') || (params.get('drawer') === 'closed' ? 'playing-collapsed' : 'playing-expanded');
+
     const state = {
       dark: params.get('theme') !== 'light',
-      expanded: params.get('drawer') !== 'closed',
-      playing: true,
+      status: 'playing', // 'idle' | 'loading' | 'playing' | 'paused' | 'error'
+      expanded: true,
       activeStep: Math.min(3, Math.max(0, Number(params.get('step') ?? 1) || 1)),
       speedIdx: 0,
-      speeds: ['1×', '1.5×', '2×'],
-      durationSec: 214,
-      positionSec: 16,
+      speeds: [1.0, 1.5, 2.0],
+      speedLabels: ['1×', '1.5×', '2×'],
+      durationSec: 64,
+      positionSec: 16.0,
       scrubSec: null,
       showVerseBar: params.get('bar') !== '0',
       showGuides: params.get('guides') === '1',
       phoneWidth: [360, 390, 430].includes(Number(params.get('w'))) ? Number(params.get('w')) : 390,
-      audioStopped: false,
-      mobileView: 'after'
+      mobileView: 'after',
+      eqFrameIdx: 0,
+      loadingTimer: null
     };
 
+    function applyPreset(preset, { autoResolveLoading = false } = {}) {
+      clearTimeout(state.loadingTimer);
+      state.scrubSec = null;
+      switch (preset) {
+        case 'idle':
+          state.status = 'idle';
+          state.expanded = false;
+          state.positionSec = 0;
+          break;
+        case 'loading':
+          state.status = 'loading';
+          state.expanded = true;
+          if (autoResolveLoading) {
+            state.loadingTimer = setTimeout(() => {
+              if (state.status === 'loading') {
+                state.status = 'playing';
+                state.positionSec = 0;
+                renderAll();
+              }
+            }, 1300);
+          }
+          break;
+        case 'playing-collapsed':
+          state.status = 'playing';
+          state.expanded = false;
+          if (state.positionSec === 0) state.positionSec = 16;
+          break;
+        case 'playing-expanded':
+          state.status = 'playing';
+          state.expanded = true;
+          if (state.positionSec === 0) state.positionSec = 16;
+          break;
+        case 'paused':
+          state.status = 'paused';
+          state.expanded = true;
+          if (state.positionSec === 0) state.positionSec = 16;
+          break;
+        case 'error':
+          state.status = 'error';
+          state.expanded = true;
+          break;
+      }
+    }
+
+    function currentPresetKey() {
+      if (state.status === 'playing') {
+        return state.expanded ? 'playing-expanded' : 'playing-collapsed';
+      }
+      return state.status;
+    }
+
+    applyPreset(initialPreset);
+
     function formatTime(sec) {
-      const s = Math.max(0, Math.round(sec));
+      const s = Math.max(0, Math.floor(sec));
       const m = Math.floor(s / 60);
       const r = s % 60;
       return `${m}:${String(r).padStart(2, '0')}`;
     }
 
     function activeVerseForTime(sec, step) {
-      const frac = sec / state.durationSec;
-      const idx = Math.min(step.verses.length - 1, Math.floor(frac * step.verses.length));
-      return step.verses[idx].num;
+      let chosen = step.verses[0].num;
+      for (const v of step.verses) {
+        if (sec >= v.startSec) chosen = v.num;
+      }
+      return chosen;
+    }
+
+    function isRailVisible() {
+      return state.status === 'loading' || state.status === 'playing' || state.status === 'paused';
     }
 
     function buildAudioControlPanelHTML(variant) {
       const displaySec = state.scrubSec !== null ? state.scrubSec : state.positionSec;
-      const timeText = formatTime(displaySec);
-      const speedText = state.speeds[state.speedIdx];
-      const showOverlapGuide = variant === 'before' && state.showGuides && state.expanded && !state.audioStopped;
+      const isLoading = state.status === 'loading' && state.scrubSec === null;
+      const isPlaying = state.status === 'playing';
+      const isError = state.status === 'error';
+      const canSeekOrSpeed = state.status === 'playing' || state.status === 'paused';
+      const canStop = state.status !== 'idle';
+
+      const timeText = isLoading ? '--:--' : formatTime(displaySec);
+      const speedText = state.speedLabels[state.speedIdx];
+      const showOverlapGuide = variant === 'before' && state.showGuides && state.expanded && state.status !== 'idle';
+
+      let primaryIcon = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>`;
+      if (isLoading) {
+        primaryIcon = `<span class="spinner" style="width:18px; height:18px; border-width:2.2px; border-color:var(--app-on-primary); display:inline-block;"></span>`;
+      } else if (isPlaying) {
+        primaryIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>`;
+      } else if (isError) {
+        primaryIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>`;
+      }
+
+      const openDrawer = state.expanded && state.status !== 'idle';
 
       return `
-        <div class="audio-drawer-wrap ${state.expanded && !state.audioStopped ? 'is-open' : 'is-closed'}" style="position:relative;">
+        <div class="audio-drawer-wrap ${openDrawer ? 'is-open' : 'is-closed'}" style="position:relative;">
           <div class="audio-panel-card" style="position:relative;">
             ${showOverlapGuide ? `
               <div style="position:absolute; left:-2px; top:-1px; bottom:-1px; width:34px; background:rgba(239,68,68,0.28); border:1.5px dashed #ef4444; border-radius:12px; pointer-events:none; z-index:5;"></div>
             ` : ''}
+            <!-- LEFT CLUSTER -->
             <div style="display:flex; align-items:center; gap:6px;">
-              <span style="min-width:36px; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--app-text-sec);">${timeText}</span>
-              <button data-action="speed" type="button" style="padding:4px 7px; border-radius:8px; background:var(--app-surface); border:1px solid var(--app-border); color:var(--app-text); font-size:12px; font-weight:700; cursor:pointer;">${speedText}</button>
+              <span data-live="time" style="min-width:36px; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--app-text-sec);">${timeText}</span>
+              <button data-action="speed" type="button" ${canSeekOrSpeed ? '' : 'disabled'} style="padding:4px 7px; border-radius:8px; background:var(--app-surface); border:1px solid var(--app-border); color:${canSeekOrSpeed ? 'var(--app-text)' : 'var(--app-text-disabled)'}; font-size:12px; font-weight:700; cursor:${canSeekOrSpeed ? 'pointer' : 'default'};">${speedText}</button>
             </div>
+            <!-- CENTER CLUSTER -->
             <div style="display:flex; align-items:center; gap:6px;">
-              <button data-action="rw" type="button" style="padding:6px; border-radius:8px; background:transparent; border:none; color:var(--app-text); font-size:12px; font-weight:700; cursor:pointer;">-10s</button>
-              <button data-action="playpause" type="button" style="width:40px; height:40px; border-radius:9999px; background:var(--app-primary); color:var(--app-on-primary); border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 1px 4px var(--app-shadow);">
-                ${state.playing
-                  ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>`
-                  : `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>`
-                }
+              <button data-action="rw" type="button" ${canSeekOrSpeed ? '' : 'disabled'} style="padding:6px; border-radius:8px; background:transparent; border:none; color:${canSeekOrSpeed ? 'var(--app-text)' : 'var(--app-text-disabled)'}; font-size:12px; font-weight:700; cursor:${canSeekOrSpeed ? 'pointer' : 'default'};">-10s</button>
+              <button data-action="playpause" type="button" ${isLoading ? 'disabled' : ''} style="width:40px; height:40px; border-radius:9999px; background:var(--app-primary); color:var(--app-on-primary); border:none; display:flex; align-items:center; justify-content:center; cursor:${isLoading ? 'default' : 'pointer'}; box-shadow:0 1px 4px var(--app-shadow);">
+                ${primaryIcon}
               </button>
-              <button data-action="ff" type="button" style="padding:6px; border-radius:8px; background:transparent; border:none; color:var(--app-text); font-size:12px; font-weight:700; cursor:pointer;">+10s</button>
+              <button data-action="ff" type="button" ${canSeekOrSpeed ? '' : 'disabled'} style="padding:6px; border-radius:8px; background:transparent; border:none; color:${canSeekOrSpeed ? 'var(--app-text)' : 'var(--app-text-disabled)'}; font-size:12px; font-weight:700; cursor:${canSeekOrSpeed ? 'pointer' : 'default'};">+10s</button>
             </div>
+            <!-- RIGHT CLUSTER -->
             <div style="display:flex; align-items:center; gap:2px;">
-              <button data-action="stop" type="button" title="Stop audio" style="width:32px; height:32px; border:none; background:transparent; color:var(--app-text-sec); display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:8px;">
+              <button data-action="stop" type="button" ${canStop ? '' : 'disabled'} title="Stop audio" style="width:32px; height:32px; border:none; background:transparent; color:${canStop ? 'var(--app-text-sec)' : 'var(--app-text-disabled)'}; display:flex; align-items:center; justify-content:center; cursor:${canStop ? 'pointer' : 'default'}; border-radius:8px;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
               </button>
               <button type="button" title="Download audio" style="width:32px; height:32px; border:none; background:transparent; color:var(--app-text-sec); display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:8px;">
@@ -700,7 +890,8 @@
     }
 
     function buildVerticalAudioRailHTML(variant, step) {
-      if (state.audioStopped) return '';
+      if (!isRailVisible()) return '';
+      const isLoading = state.status === 'loading' && state.scrubSec === null;
       const effSec = state.scrubSec !== null ? state.scrubSec : state.positionSec;
       const pct = Math.max(0, Math.min(1, effSec / state.durationSec));
       const pctStr = (pct * 100).toFixed(2);
@@ -708,18 +899,28 @@
       const verseNum = activeVerseForTime(effSec, step);
       const chapterNum = state.activeStep + 1;
 
+      if (isLoading) {
+        return `
+          <div class="vertical-audio-rail" style="cursor:default;">
+            <div style="position:absolute; right:7px; top:0; bottom:0; width:4px; border-radius:2px; background:var(--app-rail-track); overflow:hidden;">
+              <div class="rail-shimmer-band"></div>
+            </div>
+          </div>
+        `;
+      }
+
       return `
         <div class="vertical-audio-rail" data-rail="${variant}" title="Drag vertically to scrub audio">
           <div style="position:absolute; right:7px; top:0; bottom:0; width:4px; border-radius:2px; background:var(--app-rail-track);"></div>
-          <div style="position:absolute; right:7px; top:0; height:${pctStr}%; width:4px; border-radius:2px; background:var(--app-primary);"></div>
-          ${step.verses.map((v, i) => {
-            const tickPct = (i / step.verses.length) * 100;
+          <div data-live="rail-fill" style="position:absolute; right:7px; top:0; height:${pctStr}%; width:4px; border-radius:2px; background:var(--app-primary);"></div>
+          ${step.verses.map((v) => {
+            const tickPct = (v.startSec / state.durationSec) * 100;
             const active = v.num === verseNum;
-            return `<div style="position:absolute; right:${active ? 4.2 : 6}px; top:${tickPct}%; width:${active ? 9.5 : 6}px; height:2px; border-radius:1px; background:${active ? 'var(--app-primary)' : 'var(--app-rail-tick)'};"></div>`;
+            return `<div data-live-tick="${v.num}" style="position:absolute; right:${active ? 4.2 : 6}px; top:${tickPct.toFixed(2)}%; width:${active ? 9.5 : 6}px; height:2px; border-radius:1px; background:${active ? 'var(--app-primary)' : 'var(--app-rail-tick)'};"></div>`;
           }).join('')}
-          <div style="position:absolute; right:${isDragging ? 1 : 2.8}px; top:calc(${pctStr}% - ${isDragging ? 8 : 6.2}px); width:${isDragging ? 16 : 12.4}px; height:${isDragging ? 16 : 12.4}px; border-radius:9999px; background:var(--app-primary); border:2px solid var(--app-surface); box-shadow:0 1px 4px var(--app-shadow);"></div>
+          <div data-live="rail-thumb" style="position:absolute; right:${isDragging ? 1 : 2.8}px; top:calc(${pctStr}% - ${isDragging ? 8 : 6.2}px); width:${isDragging ? 16 : 12.4}px; height:${isDragging ? 16 : 12.4}px; border-radius:9999px; background:var(--app-primary); border:2px solid var(--app-surface); box-shadow:0 1px 4px var(--app-shadow);"></div>
           ${isDragging ? `
-            <div style="position:absolute; right:34px; top:calc(${pctStr}% - 14px); background:var(--app-primary); color:var(--app-on-primary); padding:4px 10px; border-radius:14px; font-size:12px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; box-shadow:0 2px 8px var(--app-shadow);">
+            <div data-live="rail-callout" style="position:absolute; right:34px; top:calc(${pctStr}% - 14px); background:var(--app-primary); color:var(--app-on-primary); padding:4px 10px; border-radius:14px; font-size:12px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; box-shadow:0 2px 8px var(--app-shadow);">
               ${chapterNum}:${verseNum} · ${formatTime(effSec)}
             </div>
           ` : ''}
@@ -729,30 +930,46 @@
 
     function renderPhone(variant) {
       const container = document.getElementById(`screen-${variant}`);
+      const prevScroll = container.querySelector('[data-role="reader-scroll"]')?.scrollTop || 0;
       container.className = `phone-screen ${state.dark ? 'app-dark' : 'app-light'}`;
 
       const isBefore = variant === 'before';
       const leftPad = isBefore ? 48 : 56;
       const step = STEPS[state.activeStep];
       const effSec = state.scrubSec !== null ? state.scrubSec : state.positionSec;
-      const activeVerseNum = state.showVerseBar && !state.audioStopped ? activeVerseForTime(effSec, step) : null;
-      const eqHeights = state.playing ? [11, 6, 13] : [4, 4, 4];
+      const showSync = state.showVerseBar && (state.status === 'playing' || state.status === 'paused');
+      const activeVerseNum = showSync ? activeVerseForTime(effSec, step) : null;
+      const eqHeights = state.status === 'playing' ? EQ_FRAMES[state.eqFrameIdx] : [4, 4, 4];
 
-      const toolbarTriggerHTML = state.audioStopped
-        ? `<button data-action="start-audio" type="button" title="Start audio" style="width:40px; height:40px; border:none; background:transparent; color:var(--app-text); display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:9999px;">
-             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
-           </button>`
-        : `<button data-action="toggle-drawer" type="button" title="Toggle audio control bar"
-             style="height:34px; min-width:54px; padding:0 10px; border-radius:17px; background:var(--app-pill-bg); border:1px solid ${state.expanded ? 'var(--app-pill-active-border)' : 'var(--app-pill-border)'}; display:flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; color:${state.dark ? 'var(--app-text)' : 'var(--app-primary)'};">
-             <span style="display:flex; align-items:flex-end; gap:2.5px; height:14px;">
-               <span class="eq-bar" style="height:${eqHeights[0]}px;"></span>
-               <span class="eq-bar" style="height:${eqHeights[1]}px;"></span>
-               <span class="eq-bar" style="height:${eqHeights[2]}px;"></span>
-             </span>
-             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(${state.expanded ? 180 : 0}deg); transition:transform 180ms ease;">
-               <path d="M7 10l5 5 5-5z"/>
-             </svg>
-           </button>`;
+      let toolbarTriggerHTML;
+      if (state.status === 'idle' || state.status === 'error') {
+        toolbarTriggerHTML = `
+          <button data-action="start-audio" type="button" title="Start audio playback (1-tap)" style="width:40px; height:40px; border:none; background:transparent; color:${state.dark ? 'var(--app-text)' : 'var(--app-primary)'}; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:9999px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+          </button>
+        `;
+      } else if (state.status === 'loading') {
+        toolbarTriggerHTML = `
+          <button data-action="toggle-drawer" type="button" title="Loading audio — tap to expand controls"
+            style="height:34px; min-width:54px; padding:0 10px; border-radius:17px; background:var(--app-pill-bg); border:1px solid ${state.expanded ? 'var(--app-pill-active-border)' : 'var(--app-pill-border)'}; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+            <span class="spinner" style="width:16px; height:16px; border-width:2px; border-color:${state.dark ? 'var(--app-text)' : 'var(--app-primary)'}; display:inline-block;"></span>
+          </button>
+        `;
+      } else {
+        toolbarTriggerHTML = `
+          <button data-action="toggle-drawer" type="button" title="Toggle Stage 2 audio controls"
+            style="height:34px; min-width:54px; padding:0 10px; border-radius:17px; background:var(--app-pill-bg); border:1px solid ${state.expanded ? 'var(--app-pill-active-border)' : 'var(--app-pill-border)'}; display:flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; color:${state.dark ? 'var(--app-text)' : 'var(--app-primary)'};">
+            <span style="display:flex; align-items:flex-end; gap:2.5px; height:14px;">
+              <span data-live-eq="0" class="eq-bar" style="height:${eqHeights[0]}px;"></span>
+              <span data-live-eq="1" class="eq-bar" style="height:${eqHeights[1]}px;"></span>
+              <span data-live-eq="2" class="eq-bar" style="height:${eqHeights[2]}px;"></span>
+            </span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(${state.expanded ? 180 : 0}deg); transition:transform 180ms ease;">
+              <path d="M7 10l5 5 5-5z"/>
+            </svg>
+          </button>
+        `;
+      }
 
       const versesHTML = step.verses.map((v) => {
         const isActive = activeVerseNum === v.num;
@@ -761,31 +978,40 @@
           .replace(/\n/g, '<br/>');
 
         return `
-          <div style="position:relative; padding: 8px 0; font-size:17px; line-height:1.62; color:var(--app-text);" class="app-serif">
-            ${isActive ? `<div style="position:absolute; left:-11px; top:10px; bottom:10px; width:3.5px; border-radius:2px; background:var(--app-primary);"></div>` : ''}
-            <span style="font-family:system-ui,sans-serif; font-size:14px; font-weight:${isActive ? 800 : 700}; color:${isActive ? 'var(--app-primary)' : 'var(--app-verse-num)'}; margin-right:5px;">${v.num}</span>${formattedText}
+          <div data-verse-row="${v.num}" style="position:relative; padding: 8px 0; font-size:17px; line-height:1.62; color:var(--app-text);" class="app-serif">
+            <div data-verse-bar="${v.num}" style="position:absolute; left:-11px; top:10px; bottom:10px; width:3.5px; border-radius:2px; background:var(--app-primary); opacity:${isActive ? 1 : 0}; transition:opacity 180ms ease;"></div>
+            <span data-verse-num="${v.num}" style="font-family:system-ui,sans-serif; font-size:14px; font-weight:${isActive ? 800 : 700}; color:${isActive ? 'var(--app-primary)' : 'var(--app-verse-num)'}; margin-right:5px;">${v.num}</span>${formattedText}
           </div>
         `;
       }).join('');
 
+      const drawerOpen = state.expanded && state.status !== 'idle';
       const guidesHTML = state.showGuides ? `
         <div class="guide-layer">
-          <div style="position:absolute; left:10px; top:${!isBefore && state.expanded && !state.audioStopped ? 156 : 94}px; bottom:74px; width:32px; background:rgba(59,130,246,0.12); border-left:1px dashed #3b82f6; border-right:1px dashed #3b82f6;"></div>
-          <div style="position:absolute; left:${leftPad}px; top:${!isBefore && state.expanded && !state.audioStopped ? 156 : 94}px; bottom:74px; width:1px; border-left:1px dashed ${isBefore ? '#ef4444' : '#10b981'};"></div>
+          <div style="position:absolute; left:10px; top:${!isBefore && drawerOpen ? 156 : 94}px; bottom:74px; width:32px; background:rgba(59,130,246,0.12); border-left:1px dashed #3b82f6; border-right:1px dashed #3b82f6;"></div>
+          <div style="position:absolute; left:${leftPad}px; top:${!isBefore && drawerOpen ? 156 : 94}px; bottom:74px; width:1px; border-left:1px dashed ${isBefore ? '#ef4444' : '#10b981'};"></div>
           <div style="position:absolute; left:${leftPad + 6}px; bottom:84px; padding:3px 7px; border-radius:6px; font-size:12px; font-weight:700; background:${isBefore ? 'rgba(239,68,68,0.92)' : 'rgba(16,185,129,0.92)'}; color:#ffffff;">
             ${isBefore ? 'left: 48px · bar x=37..40.5 (collision!)' : 'left: 56px · bar x=45..48.5 (clear of x=42)'}
           </div>
-          ${isBefore && state.expanded && !state.audioStopped ? `
+          ${isBefore && drawerOpen ? `
             <div style="position:absolute; left:52px; top:154px; padding:3px 7px; border-radius:6px; font-size:12px; font-weight:700; background:rgba(239,68,68,0.94); color:#ffffff;">← Step 2 covers 0:16</div>
           ` : ''}
-          ${!isBefore && state.expanded && !state.audioStopped ? `
+          ${!isBefore && drawerOpen ? `
             <div style="position:absolute; right:16px; top:154px; padding:3px 7px; border-radius:6px; font-size:12px; font-weight:700; background:rgba(16,185,129,0.94); color:#ffffff;">↑ Panel hoisted above timeline</div>
           ` : ''}
         </div>
       ` : '';
 
+      const errorSnackHTML = state.status === 'error' ? `
+        <div class="snackbar">
+          <span>Unable to load chapter audio. Check connection.</span>
+          <button data-action="retry-audio" type="button">Retry</button>
+        </div>
+      ` : '';
+
       container.innerHTML = `
         ${guidesHTML}
+        ${errorSnackHTML}
         <div style="height:36px; padding:0 20px; display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:600; color:var(--app-text); flex-shrink:0;">
           <span>0:15</span>
           <div style="display:flex; align-items:center; gap:6px;">
@@ -815,7 +1041,7 @@
             <div class="app-serif" style="padding: 16px 20px 10px ${leftPad}px; font-size:22px; font-weight:700; line-height:1.25; color:var(--app-text); flex-shrink:0;">${step.title}</div>
             ${isBefore ? buildAudioControlPanelHTML('before') : ''}
             <div style="flex:1; min-height:0; position:relative; overflow:hidden;">
-              <div style="height:100%; overflow-y:auto; padding: 4px 20px 28px ${leftPad}px;">
+              <div data-role="reader-scroll" style="height:100%; overflow-y:auto; padding: 4px 20px 28px ${leftPad}px;">
                 <div class="app-serif" style="text-align:center; font-size:21px; font-weight:700; line-height:1.35; margin:10px 0 16px 0; color:var(--app-text);">${step.heading}</div>
                 ${versesHTML}
               </div>
@@ -832,50 +1058,151 @@
         </div>
       `;
 
+      const scroller = container.querySelector('[data-role="reader-scroll"]');
+      if (scroller && prevScroll) scroller.scrollTop = prevScroll;
+
       wirePhoneInteractions(container);
+    }
+
+    // In-place live tick updater (zero DOM rebuild -> smooth animations, preserves scroll & taps)
+    function updateLivePlaybackDOM() {
+      const step = STEPS[state.activeStep];
+      const effSec = state.scrubSec !== null ? state.scrubSec : state.positionSec;
+      const pct = Math.max(0, Math.min(1, effSec / state.durationSec));
+      const pctStr = (pct * 100).toFixed(2);
+      const isDragging = state.scrubSec !== null;
+      const showSync = state.showVerseBar && (state.status === 'playing' || state.status === 'paused');
+      const activeVerseNum = showSync ? activeVerseForTime(effSec, step) : null;
+      const timeStr = (state.status === 'loading' && !isDragging) ? '--:--' : formatTime(effSec);
+      const eqHeights = state.status === 'playing' ? EQ_FRAMES[state.eqFrameIdx] : [4, 4, 4];
+      const chapterNum = state.activeStep + 1;
+
+      document.querySelectorAll('.phone-screen').forEach((screen) => {
+        screen.querySelectorAll('[data-live="time"]').forEach((el) => { el.textContent = timeStr; });
+        eqHeights.forEach((h, i) => {
+          screen.querySelectorAll(`[data-live-eq="${i}"]`).forEach((el) => { el.style.height = `${h}px`; });
+        });
+        screen.querySelectorAll('[data-live="rail-fill"]').forEach((el) => { el.style.height = `${pctStr}%`; });
+        screen.querySelectorAll('[data-live="rail-thumb"]').forEach((el) => {
+          el.style.top = `calc(${pctStr}% - ${isDragging ? 8 : 6.2}px)`;
+        });
+        screen.querySelectorAll('[data-live="rail-callout"]').forEach((el) => {
+          el.style.top = `calc(${pctStr}% - 14px)`;
+          el.textContent = `${chapterNum}:${activeVerseForTime(effSec, step)} · ${formatTime(effSec)}`;
+        });
+        screen.querySelectorAll('[data-live-tick]').forEach((el) => {
+          const active = el.dataset.liveTick === activeVerseForTime(effSec, step);
+          el.style.right = active ? '4.2px' : '6px';
+          el.style.width = active ? '9.5px' : '6px';
+          el.style.background = active ? 'var(--app-primary)' : 'var(--app-rail-tick)';
+        });
+        screen.querySelectorAll('[data-verse-bar]').forEach((el) => {
+          el.style.opacity = el.dataset.verseBar === activeVerseNum ? '1' : '0';
+        });
+        screen.querySelectorAll('[data-verse-num]').forEach((el) => {
+          const active = el.dataset.verseNum === activeVerseNum;
+          el.style.fontWeight = active ? '800' : '700';
+          el.style.color = active ? 'var(--app-primary)' : 'var(--app-verse-num)';
+        });
+      });
     }
 
     function wirePhoneInteractions(container) {
       container.querySelectorAll('[data-action="toggle-drawer"]').forEach((el) => {
-        el.onclick = () => { state.expanded = !state.expanded; renderAll(); };
+        el.onclick = () => {
+          if (state.status === 'loading') {
+            if (!state.expanded) { state.expanded = true; renderAll(); }
+          } else {
+            state.expanded = !state.expanded;
+            renderAll();
+          }
+        };
       });
-      container.querySelectorAll('[data-action="start-audio"]').forEach((el) => {
-        el.onclick = () => { state.audioStopped = false; state.playing = true; state.expanded = false; renderAll(); };
+      container.querySelectorAll('[data-action="start-audio"], [data-action="retry-audio"]').forEach((el) => {
+        el.onclick = () => {
+          clearTimeout(state.loadingTimer);
+          state.status = 'loading';
+          state.expanded = false;
+          renderAll();
+          state.loadingTimer = setTimeout(() => {
+            if (state.status === 'loading') {
+              state.status = 'playing';
+              state.positionSec = 0;
+              renderAll();
+            }
+          }, 950);
+        };
       });
       container.querySelectorAll('[data-action="playpause"]').forEach((el) => {
-        el.onclick = () => { state.playing = !state.playing; renderAll(); };
+        el.onclick = () => {
+          if (state.status === 'playing') {
+            state.status = 'paused';
+          } else if (state.status === 'paused') {
+            state.status = 'playing';
+          } else if (state.status === 'error') {
+            applyPreset('loading', { autoResolveLoading: true });
+          }
+          renderAll();
+        };
       });
       container.querySelectorAll('[data-action="rw"]').forEach((el) => {
-        el.onclick = () => { state.positionSec = Math.max(0, state.positionSec - 10); renderAll(); };
+        el.onclick = () => {
+          state.positionSec = Math.max(0, state.positionSec - 10);
+          updateLivePlaybackDOM();
+        };
       });
       container.querySelectorAll('[data-action="ff"]').forEach((el) => {
-        el.onclick = () => { state.positionSec = Math.min(state.durationSec, state.positionSec + 10); renderAll(); };
+        el.onclick = () => {
+          state.positionSec = Math.min(state.durationSec - 1, state.positionSec + 10);
+          updateLivePlaybackDOM();
+        };
       });
       container.querySelectorAll('[data-action="speed"]').forEach((el) => {
-        el.onclick = () => { state.speedIdx = (state.speedIdx + 1) % state.speeds.length; renderAll(); };
+        el.onclick = () => {
+          state.speedIdx = (state.speedIdx + 1) % state.speeds.length;
+          renderAll();
+        };
       });
       container.querySelectorAll('[data-action="stop"]').forEach((el) => {
-        el.onclick = () => { state.audioStopped = true; state.playing = false; state.expanded = false; state.scrubSec = null; renderAll(); };
+        el.onclick = () => {
+          applyPreset('idle');
+          renderAll();
+        };
       });
       container.querySelectorAll('[data-action="step"]').forEach((el) => {
-        el.onclick = () => { state.activeStep = Number(el.dataset.stepIdx); state.expanded = false; state.scrubSec = null; renderAll(); };
+        el.onclick = () => {
+          state.activeStep = Number(el.dataset.stepIdx);
+          state.expanded = false;
+          state.scrubSec = null;
+          state.positionSec = 0;
+          renderAll();
+        };
       });
       container.querySelectorAll('[data-action="next-step"]').forEach((el) => {
-        el.onclick = () => { state.activeStep = (state.activeStep + 1) % STEPS.length; state.expanded = false; state.scrubSec = null; renderAll(); };
+        el.onclick = () => {
+          state.activeStep = (state.activeStep + 1) % STEPS.length;
+          state.expanded = false;
+          state.scrubSec = null;
+          state.positionSec = 0;
+          renderAll();
+        };
       });
 
       container.querySelectorAll('[data-rail]').forEach((rail) => {
         rail.onpointerdown = (e) => {
           e.preventDefault();
           const rect = rail.getBoundingClientRect();
-          const updateFromClientY = (clientY) => {
+          const setFromY = (clientY) => {
             const frac = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
             state.scrubSec = Math.round(frac * state.durationSec);
-            renderAll();
           };
-          updateFromClientY(e.clientY);
+          setFromY(e.clientY);
+          renderAll(); // mount callout pill
 
-          const onMove = (ev) => updateFromClientY(ev.clientY);
+          const onMove = (ev) => {
+            setFromY(ev.clientY);
+            updateLivePlaybackDOM();
+          };
           const onUp = () => {
             if (state.scrubSec !== null) {
               state.positionSec = state.scrubSec;
@@ -894,10 +1221,23 @@
     }
 
     function syncToolbar() {
-      const btnDrawer = document.getElementById('btn-drawer');
-      const isDrawerOpen = state.expanded && !state.audioStopped;
-      btnDrawer.textContent = state.audioStopped ? 'Audio: Stopped (Restart)' : (isDrawerOpen ? 'Audio Drawer: Expanded' : 'Audio Drawer: Collapsed');
-      btnDrawer.classList.toggle('is-active', isDrawerOpen);
+      const preset = currentPresetKey();
+      document.querySelectorAll('#audio-state-switcher button').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.astate === preset);
+      });
+
+      const chip = document.getElementById('live-status-chip');
+      if (chip) {
+        const labels = {
+          'idle': 'Idle (Stage 0)',
+          'loading': 'Loading (0 ms spinner)',
+          'playing-collapsed': '<span class="live-dot"></span> Playing · Collapsed',
+          'playing-expanded': '<span class="live-dot"></span> Playing · Expanded',
+          'paused': 'Paused',
+          'error': 'Error + Retry'
+        };
+        chip.innerHTML = labels[preset] || preset;
+      }
 
       document.getElementById('btn-theme').textContent = state.dark ? 'App Theme: Dark' : 'App Theme: Light';
 
@@ -941,18 +1281,32 @@
       notifyParentHeight();
     }
 
-    document.getElementById('btn-drawer').onclick = () => {
-      if (state.audioStopped) { state.audioStopped = false; state.playing = true; state.expanded = true; }
-      else { state.expanded = !state.expanded; }
-      renderAll();
-    };
+    // Live audio playback ticker (220ms matches _AudioMiniEqualizer frame cadence)
+    setInterval(() => {
+      if (state.status !== 'playing') return;
+      state.eqFrameIdx = (state.eqFrameIdx + 1) % EQ_FRAMES.length;
+      if (state.scrubSec === null) {
+        state.positionSec += 0.22 * state.speeds[state.speedIdx];
+        if (state.positionSec >= state.durationSec) {
+          state.positionSec = 0; // loop chapter preview seamlessly
+        }
+      }
+      updateLivePlaybackDOM();
+    }, 220);
+
+    document.querySelectorAll('#audio-state-switcher button').forEach((b) => {
+      b.onclick = () => {
+        applyPreset(b.dataset.astate);
+        renderAll();
+      };
+    });
     document.getElementById('btn-theme').onclick = () => { state.dark = !state.dark; renderAll(); };
     document.getElementById('btn-verse-bar').onclick = () => { state.showVerseBar = !state.showVerseBar; renderAll(); };
     document.getElementById('btn-guides').onclick = () => { state.showGuides = !state.showGuides; renderAll(); };
     document.getElementById('btn-copy-link').onclick = (e) => {
       const url = new URL(window.location.href);
+      url.searchParams.set('state', currentPresetKey());
       url.searchParams.set('theme', state.dark ? 'dark' : 'light');
-      url.searchParams.set('drawer', state.expanded ? 'open' : 'closed');
       url.searchParams.set('step', String(state.activeStep));
       url.searchParams.set('bar', state.showVerseBar ? '1' : '0');
       url.searchParams.set('guides', state.showGuides ? '1' : '0');
@@ -965,7 +1319,7 @@
     };
 
     document.querySelectorAll('#step-switcher button').forEach((b) => {
-      b.onclick = () => { state.activeStep = Number(b.dataset.step); renderAll(); };
+      b.onclick = () => { state.activeStep = Number(b.dataset.step); state.positionSec = 0; renderAll(); };
     });
     document.querySelectorAll('#width-switcher button').forEach((b) => {
       b.onclick = () => { state.phoneWidth = Number(b.dataset.width); renderAll(); };
