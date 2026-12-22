@@ -10,14 +10,14 @@
     {
       "id": "289-plan-audio-fix",
       "slug": "289-plan-audio-fix",
-      "title": "Audio Controls & Read-Along Spotlight on Reading Plans",
+      "title": "Audio Player UI/UX Lab — Bible Reader & Reading Plans",
       "trelloCard": "https://trello.com/c/Nz71wJR1/291-plans-replace-left-active-verse-line-with-read-along-spotlight-during-audio-playback",
       "trelloNumber": 291,
-      "screen": "PlanDayScreen",
+      "screen": "ReaderScreen & PlanDayScreen",
       "status": "sprint-backlog",
       "updatedAt": "2026-12-22",
       "path": "previews/289-plan-audio-fix/",
-      "summary": "Compares Option B (Recommended: Vertical Timeline + Read-Along Spotlight), Option C (Auto-Collapse on Play), PR #132 (Current on dev), and Before (#289 bug) with live animated playback."
+      "summary": "Full interactive Audio Player UI/UX lab across Normal Bible Reader (Shipped Gutter Line & Spotlight) and Reading Plans (Option B Recommended Spotlight, Option C Auto-Collapse, PR #132, Before Bug) — includes 1-tap play, 0ms loading, Stage 2 controls, offline download sheet, vertical rail scrubbing, Follow Audio pill, and Paragraph vs Verse-per-Line modes."
     }
   ]
 }

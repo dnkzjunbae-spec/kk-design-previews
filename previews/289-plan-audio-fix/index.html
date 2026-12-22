@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Plan Audio UI Options — Design Lab (#289)</title>
+  <title>Kieli Kitap — Audio Player UI/UX Design Tool (Reader &amp; Plans)</title>
   <style>
     :root {
       --bg: #0f1416;
@@ -40,7 +40,7 @@
       color: var(--fg);
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
-      padding: 18px 16px 40px;
+      padding: 18px 16px 44px;
     }
 
     body.is-embed {
@@ -49,7 +49,7 @@
     }
 
     .container {
-      max-width: 1260px;
+      max-width: 1280px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -113,7 +113,7 @@
       font-size: 13.5px;
       line-height: 1.5;
       color: var(--muted);
-      max-width: 780px;
+      max-width: 820px;
     }
 
     .toolbar {
@@ -210,7 +210,6 @@
       cursor: pointer;
     }
 
-    /* Responsive focus tabs on narrow screens */
     .narrow-tabs {
       display: none;
       flex-direction: column;
@@ -246,9 +245,10 @@
     .col-title {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       font-size: 14px;
       font-weight: 700;
+      min-width: 0;
     }
 
     .dot {
@@ -256,6 +256,16 @@
       height: 10px;
       border-radius: 999px;
       display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .surface-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--accent);
       flex-shrink: 0;
     }
 
@@ -267,6 +277,7 @@
       background: rgba(16, 185, 129, 0.16);
       color: #34d399;
       border: 1px solid rgba(16, 185, 129, 0.35);
+      flex-shrink: 0;
     }
 
     .notes-card {
@@ -287,10 +298,6 @@
     .notes-card .heading {
       font-weight: 700;
       color: var(--fg);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
     }
 
     .notes-card strong { color: var(--fg); }
@@ -305,18 +312,10 @@
     }
 
     @media (max-width: 980px) {
-      .compare-grid {
-        grid-template-columns: 1fr;
-      }
-      .narrow-tabs {
-        display: flex;
-      }
-      .desktop-compare-row {
-        display: none !important;
-      }
-      .compare-grid[data-narrow-mode="single"] .col-right {
-        display: none;
-      }
+      .compare-grid { grid-template-columns: 1fr; }
+      .narrow-tabs { display: flex; }
+      .desktop-compare-row { display: none !important; }
+      .compare-grid[data-narrow-mode="single"] .col-right { display: none; }
     }
 
     /* Simulated phone palette tokens scoped ONLY to .phone-screen */
@@ -328,7 +327,7 @@
       --app-secondary: #80D8D6;
       --app-text: #F1EDE9;
       --app-text-sec: #CFD8DC;
-      --app-text-disabled: rgba(241, 237, 233, 0.45);
+      --app-text-disabled: rgba(241, 237, 233, 0.42);
       --app-on-primary: #1D1B1A;
       --app-day-badge-bg: rgba(77, 208, 225, 0.15);
       --app-pill-bg: #1B3D40;
@@ -339,7 +338,9 @@
       --app-verse-num: #80D8D6;
       --app-verse-badge-bg: rgba(77, 208, 225, 0.18);
       --app-footnote-bg: #383230;
-      --app-shadow: rgba(0, 0, 0, 0.30);
+      --app-nav-indicator: rgba(77, 208, 225, 0.22);
+      --app-nav-idle: #B0BEC5;
+      --app-shadow: rgba(0, 0, 0, 0.32);
       --app-error: #BA1A1A;
       --app-timeline-glow: rgba(77, 208, 225, 0.18);
     }
@@ -352,7 +353,7 @@
       --app-secondary: #2A6E88;
       --app-text: #12303A;
       --app-text-sec: #5C7480;
-      --app-text-disabled: rgba(27, 79, 99, 0.45);
+      --app-text-disabled: rgba(27, 79, 99, 0.42);
       --app-on-primary: #FFFFFF;
       --app-day-badge-bg: rgba(27, 79, 99, 0.08);
       --app-pill-bg: #E7F2F7;
@@ -363,6 +364,8 @@
       --app-verse-num: #2A6E88;
       --app-verse-badge-bg: rgba(27, 79, 99, 0.12);
       --app-footnote-bg: #E7F2F7;
+      --app-nav-indicator: #E7F2F7;
+      --app-nav-idle: #6E8794;
       --app-shadow: rgba(18, 48, 58, 0.08);
       --app-error: #BA1A1A;
       --app-timeline-glow: rgba(27, 79, 99, 0.18);
@@ -382,7 +385,7 @@
       overflow: hidden;
       background: var(--app-surface);
       color: var(--app-text);
-      height: 760px;
+      height: 770px;
       display: flex;
       flex-direction: column;
       position: relative;
@@ -390,9 +393,7 @@
       border: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    .app-serif {
-      font-family: Georgia, "Times New Roman", serif;
-    }
+    .app-serif { font-family: Georgia, "Times New Roman", serif; }
 
     .audio-drawer-wrap {
       overflow: hidden;
@@ -442,10 +443,7 @@
     }
     .timeline-bubble:hover { transform: scale(1.06); }
 
-    .timeline-connector {
-      width: 3px;
-      height: 10px;
-    }
+    .timeline-connector { width: 3px; height: 10px; }
 
     .vertical-audio-rail {
       position: absolute;
@@ -488,40 +486,23 @@
       animation: kk-rail-shimmer 1.15s linear infinite;
     }
 
-    .snackbar {
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 84px;
-      z-index: 35;
-      background: var(--app-error);
-      color: #ffffff;
-      padding: 11px 14px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 13px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-    }
-
-    .snackbar button {
-      background: transparent;
-      border: none;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 6px;
-    }
-
     .verse-row {
       position: relative;
-      padding: 8px 0;
+      padding: 7px 0;
       font-size: 17px;
       line-height: 1.62;
+      color: var(--app-text);
+      transition: opacity 220ms ease;
+    }
+
+    .vpl-row {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 17px;
+      line-height: 1.6;
       color: var(--app-text);
       transition: opacity 220ms ease;
     }
@@ -536,6 +517,100 @@
       pointer-events: none;
       z-index: 10;
     }
+
+    .follow-pill {
+      position: absolute;
+      right: 36px;
+      bottom: 14px;
+      z-index: 28;
+      background: var(--app-card);
+      color: var(--app-primary);
+      border: 1px solid var(--app-border);
+      border-radius: 24px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px var(--app-shadow);
+    }
+
+    .snackbar {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 80px;
+      z-index: 45;
+      background: var(--app-error);
+      color: #ffffff;
+      padding: 11px 14px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .snackbar.is-info {
+      background: #1b4f63;
+    }
+
+    .snackbar button {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    /* Bottom sheet modal inside phone (Download sheet & Chapter picker) */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.56);
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      background: var(--app-card);
+      color: var(--app-text);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      padding: 10px 0 18px 0;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--app-border);
+      margin: 0 auto 12px;
+    }
+
+    .sheet-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--app-text);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .sheet-item:hover { background: rgba(127, 127, 127, 0.08); }
 
     .guide-layer {
       pointer-events: none;
@@ -557,11 +632,11 @@
             <a class="badge-primary" href="https://trello.com/c/Nz71wJR1/291-plans-replace-left-active-verse-line-with-read-along-spotlight-during-audio-playback" target="_blank" rel="noopener">Trello #291</a>
             <a class="back-link" href="https://trello.com/c/rCYxPRUC/289-audio-big-fix-on-plans" target="_blank" rel="noopener">#289 ↗</a>
             <a class="back-link" href="https://github.com/kielikitap/kieli-kitap-app/pull/132" target="_blank" rel="noopener">PR #132 ↗</a>
-            <span class="meta-text">· PlanDayScreen Audio UI</span>
+            <span class="meta-text">· Normal Bible Reader &amp; Reading Plan Audio UX</span>
           </div>
-          <h1>Reading Plan Audio UI — Design Options Comparison</h1>
+          <h1>Kieli Kitap — Audio Player UI/UX Design Tool</h1>
           <p class="lede">
-            Compare solutions to the left-side triple-cyan-line clash (stage timeline + active-verse gutter line + right audio rail). Interact directly inside any phone: toggle the top audio pill, expand step drawers, switch steps, or drag the right-edge cyan scrubber.
+            Interactive mock to test every audio player flow across both <strong>Normal Bible Reader (<code>ReaderScreen</code>)</strong> and <strong>Reading Plans (<code>PlanDayScreen</code>)</strong>: 1-tap play &amp; 0 ms loading, 3-stage top pill, Stage 2 control bar, offline download sheet, right-edge verse-aligned rail scrubbing, scroll-away <em>Follow audio</em> button, paragraph vs. verse-per-line modes, and Read-Along Spotlight.
           </p>
         </div>
       </div>
@@ -569,15 +644,17 @@
 
     <!-- Interactive Controls Toolbar -->
     <div class="toolbar">
-      <!-- Row 1: Narrow-screen Option Selector (shown on <980px side panel / mobile) -->
+      <!-- Narrow-screen selector (<980px) -->
       <div class="narrow-tabs">
         <div class="toolbar-group">
-          <span class="state-label">Design Option:</span>
+          <span class="state-label">Screen / Option:</span>
           <div class="seg" id="narrow-option-switcher">
-            <button type="button" data-opt="option-b">Option B · Spotlight ★</button>
-            <button type="button" data-opt="option-c">Option C · Auto-Collapse</button>
-            <button type="button" data-opt="pr-132">PR #132 (Current)</button>
-            <button type="button" data-opt="before">Before (Bug)</button>
+            <button type="button" data-opt="reader-gutter">Bible Reader (Shipped)</button>
+            <button type="button" data-opt="reader-spotlight">Bible Reader (Spotlight)</button>
+            <button type="button" data-opt="plan-option-b">Plan · Option B ★</button>
+            <button type="button" data-opt="plan-option-c">Plan · Option C</button>
+            <button type="button" data-opt="plan-pr-132">Plan · PR #132</button>
+            <button type="button" data-opt="plan-before">Plan · Before Bug</button>
           </div>
         </div>
         <div class="toolbar-group">
@@ -589,26 +666,27 @@
         </div>
       </div>
 
-      <!-- Row 1 (Desktop >= 980px): Quick Compare Pairs -->
+      <!-- Desktop quick compare pairs (>= 980px) -->
       <div class="toolbar-row desktop-compare-row">
         <div class="toolbar-group">
           <span class="state-label">Quick Compare:</span>
           <div class="seg" id="pair-switcher">
-            <button type="button" data-pair="option-b,pr-132">Option B ★ vs PR #132</button>
-            <button type="button" data-pair="option-b,option-c">Option B ★ vs Option C</button>
-            <button type="button" data-pair="before,option-b">Before vs Option B ★</button>
-            <button type="button" data-pair="before,pr-132">Before vs PR #132</button>
+            <button type="button" data-pair="reader-gutter,plan-option-b">Bible Reader vs Plan (Option B ★)</button>
+            <button type="button" data-pair="plan-option-b,plan-pr-132">Plan: Option B ★ vs PR #132</button>
+            <button type="button" data-pair="plan-option-b,plan-option-c">Plan: Option B ★ vs Option C</button>
+            <button type="button" data-pair="reader-gutter,reader-spotlight">Reader: Gutter Line vs Spotlight</button>
+            <button type="button" data-pair="plan-before,plan-pr-132">Plan: Before Bug vs PR #132</button>
           </div>
         </div>
       </div>
 
-      <!-- Row 2: Audio UI State Presets -->
+      <!-- Audio UI State Presets -->
       <div class="toolbar-row">
         <div class="toolbar-group">
           <span class="state-label">Audio State:</span>
           <div class="seg" id="audio-state-switcher">
-            <button type="button" data-astate="idle">Idle</button>
-            <button type="button" data-astate="loading">Loading</button>
+            <button type="button" data-astate="idle">Idle (Stage 0)</button>
+            <button type="button" data-astate="loading">Loading (0 ms)</button>
             <button type="button" data-astate="playing-collapsed">Playing (Collapsed)</button>
             <button type="button" data-astate="playing-expanded">Playing (Expanded)</button>
             <button type="button" data-astate="paused">Paused</button>
@@ -617,22 +695,25 @@
         </div>
       </div>
 
-      <!-- Row 3: Theme, Guides, Step, Width, Share -->
+      <!-- Visual, Layout, and Audio Function Controls -->
       <div class="toolbar-row">
         <div class="toolbar-group">
-          <button id="btn-theme" type="button" class="ctrl-btn">App Theme: Dark</button>
+          <button id="btn-theme" type="button" class="ctrl-btn">Theme: Dark</button>
+          <button id="btn-layout" type="button" class="ctrl-btn">Text: Paragraph</button>
+          <button id="btn-timings" type="button" class="ctrl-btn is-active">Verse Sync: On</button>
+          <button id="btn-follow-demo" type="button" class="ctrl-btn">Scroll Away (Follow Pill)</button>
           <button id="btn-guides" type="button" class="ctrl-btn">Pixel Guides: Off</button>
           <button id="btn-copy-link" type="button" class="ctrl-btn">Copy Share Link</button>
         </div>
 
         <div class="toolbar-group">
           <div class="seg-wrap">
-            <span>Step:</span>
+            <span>Chapter:</span>
             <div class="seg" id="step-switcher">
-              <button type="button" data-step="0">1</button>
-              <button type="button" data-step="1">2</button>
-              <button type="button" data-step="2">3</button>
-              <button type="button" data-step="3">4</button>
+              <button type="button" data-step="0">Isa 1</button>
+              <button type="button" data-step="1">Isa 2</button>
+              <button type="button" data-step="2">Isa 3</button>
+              <button type="button" data-step="3">Isa 4</button>
             </div>
           </div>
           <div class="seg-wrap">
@@ -649,11 +730,10 @@
 
     <!-- Side-by-Side Comparison Viewport -->
     <section id="compare-grid" class="compare-grid" data-narrow-mode="single">
-      <!-- LEFT SLOT -->
       <div class="preview-col col-left">
         <div class="col-header">
           <div class="col-title" id="title-left"></div>
-          <select id="select-left" class="variant-select" aria-label="Left preview option"></select>
+          <select id="select-left" class="variant-select" aria-label="Left preview"></select>
         </div>
         <div id="shell-left" class="phone-shell" style="width: 410px;">
           <div id="screen-left" class="phone-screen app-dark"></div>
@@ -661,11 +741,10 @@
         <div id="notes-left" class="notes-card"></div>
       </div>
 
-      <!-- RIGHT SLOT -->
       <div class="preview-col col-right">
         <div class="col-header">
           <div class="col-title" id="title-right"></div>
-          <select id="select-right" class="variant-select" aria-label="Right preview option"></select>
+          <select id="select-right" class="variant-select" aria-label="Right preview"></select>
         </div>
         <div id="shell-right" class="phone-shell" style="width: 410px;">
           <div id="screen-right" class="phone-screen app-dark"></div>
@@ -684,56 +763,93 @@
     }
 
     const VARIANTS = {
-      'option-b': {
-        label: 'Option B · Vertical Timeline + Read-Along Spotlight',
-        short: 'Option B (Spotlight)',
-        dot: '#10b981',
-        recommended: true,
-        badge: 'Recommended · Keeps PR #116 Vertical Timeline',
-        summary: 'Keeps the left vertical timeline intact and replaces the conflicting second left cyan line with Dwell/Spotify-style Read-Along Spotlight.',
+      'reader-gutter': {
+        surface: 'Bible Reader',
+        label: 'Normal Bible Reader · Left Gutter Line (Shipped)',
+        short: 'Bible Reader (Shipped)',
+        dot: '#4dd0e1',
+        recommended: false,
+        summary: 'Current production ReaderScreen audio UX (PR #121): 3-stage top-nav pill, hoisted Stage 2 controls, clean 20px left gutter cyan active-verse line, right-edge vertical rail, Follow Audio pill, and offline download sheet.',
         bullets: [
-          '<strong>No double vertical cyan line:</strong> Hides the left <code>3.5px</code> verse bar when the vertical timeline is visible.',
-          '<strong>Clear Read-Along focus:</strong> Active verse stays <code>100%</code> crisp with a teal-tinted verse pill <code>[ 2 ]</code> while surrounding verses soften to <code>48%</code> while playing (restoring <code>100%</code> on Pause/Idle).',
-          '<strong>Zero text reflow:</strong> Preserves <code>48px</code> vertical timeline spacing and adds a soft top scroll fade below <code>Isaiah 2</code>.'
+          '<strong>Clean margins:</strong> Empty <code>20px</code> left margin gives the <code>3.5px</code> cyan active-verse line crisp visual separation.',
+          '<strong>Test every audio flow:</strong> Tap <code>🔊</code> for 0 ms loading, tap <code>[ılı ▾]</code> to expand Stage 2, tap <code>⬇</code> to test chapter/book offline download, drag the right rail to scrub, or click <em>Scroll Away</em> to test the <code>Follow audio</code> pill.'
         ]
       },
-      'option-c': {
-        label: 'Option C · Auto-Collapse Timeline on Play',
-        short: 'Option C (Auto-Collapse)',
+      'reader-spotlight': {
+        surface: 'Bible Reader',
+        label: 'Normal Bible Reader · Read-Along Spotlight (Proposal)',
+        short: 'Bible Reader (Spotlight)',
+        dot: '#38bdf8',
+        recommended: false,
+        summary: 'Tests Dwell/Spotify-style Read-Along Spotlight inside the Normal Bible Reader so you can compare it directly against the shipped left gutter line and Plan Option B.',
+        bullets: [
+          '<strong>Unified focus across app:</strong> Active spoken verse stays <code>100%</code> bright with a teal verse badge <code>[ 2 ]</code> while other verses soften to <code>48%</code> while playing.',
+          '<strong>Zero left-margin chrome:</strong> Works identically in both Paragraph and Verse-per-Line modes without competing with user highlights.'
+        ]
+      },
+      'plan-option-b': {
+        surface: 'Reading Plan',
+        label: 'Plan · Option B: Vertical Timeline + Read-Along Spotlight',
+        short: 'Plan · Option B (Spotlight)',
+        dot: '#10b981',
+        recommended: true,
+        summary: 'Recommended follow-up (Trello #291): keeps PlanDayScreen’s left vertical stage timeline intact and replaces the second left cyan line with Read-Along Spotlight.',
+        bullets: [
+          '<strong>Eliminates double left cyan track:</strong> Hides the redundant <code>3.5px</code> left verse bar when the vertical stage timeline is visible.',
+          '<strong>Clear Read-Along focus:</strong> Spoken verse stays <code>100%</code> crisp with teal verse pill <code>[ 2 ]</code>; surrounding verses soften to <code>48%</code> while playing (snapping back to <code>100%</code> on Pause/Idle).',
+          '<strong>Zero text reflow:</strong> Preserves <code>48px</code> timeline spacing, adds a soft top scroll fade under <code>Isaiah 2</code>, and keeps all Stage 2 controls + offline downloads working.'
+        ]
+      },
+      'plan-option-c': {
+        surface: 'Reading Plan',
+        label: 'Plan · Option C: Auto-Collapse Timeline on Play',
+        short: 'Plan · Option C (Auto-Collapse)',
         dot: '#a855f7',
         recommended: false,
-        badge: 'Alternative · Full Width While Listening',
-        summary: 'Shows the left vertical timeline during silent reading (Idle), and collapses it into a tappable Step 2/4 chip next to Isaiah 2 as soon as audio plays.',
+        summary: 'Shows the left vertical timeline while Idle, and collapses it into a tappable Step 2/4 chip next to Isaiah 2 as soon as audio plays.',
         bullets: [
-          '<strong>Try toggling Idle ↔ Playing:</strong> Timeline hides while listening so the left cyan verse bar gets a clean <code>20px</code> margin and full-width text.',
-          '<strong>Step picker stays 1 tap away:</strong> Tap the <code>Step 2/4 ⌄</code> chip next to <code>Isaiah 2</code> to switch steps without leaving audio mode.',
+          '<strong>Toggle Idle ↔ Playing:</strong> Timeline collapses while listening so the left cyan verse line gets a clean <code>20px</code> margin and full-width text.',
           '<strong>Trade-off:</strong> Causes horizontal text reflow (<code>48px ↔ 20px</code>) when starting or stopping audio.'
         ]
       },
-      'pr-132': {
-        label: 'PR #132 · Hoisted Bar + 56px Gutter (Merged on dev)',
-        short: 'PR #132 (Current on dev)',
+      'plan-pr-132': {
+        surface: 'Reading Plan',
+        label: 'Plan · PR #132: Hoisted Bar + 56px Gutter (On dev)',
+        short: 'Plan · PR #132 (On dev)',
         dot: '#f59e0b',
         recommended: false,
-        badge: 'Merged into dev (07fa3f8)',
-        summary: 'Fixes the Stage 2 control bar overlap by hoisting it below AppScreenBar and widening left padding to 56px.',
+        summary: 'Merged into dev (07fa3f8): hoists ReaderAudioControlPanel directly below AppScreenBar and increases leftContentPadding to 56px.',
         bullets: [
-          '<strong>Fixes control bar overlap:</strong> Hoisted <code>ReaderAudioControlPanel</code> never collides with step bubble <code>2</code>.',
-          '<strong>Remaining visual issue on left:</strong> Left vertical timeline + left cyan verse bar + right cyan audio rail still create <strong>3 vertical cyan lines</strong> around narrower text.'
+          '<strong>Fixes control bar overlap:</strong> Hoisted Stage 2 bar never collides with step bubble <code>2</code>.',
+          '<strong>Left-side clutter remains:</strong> Vertical timeline + left cyan verse bar + right audio rail create <strong>3 vertical cyan tracks</strong>.'
         ]
       },
-      'before': {
-        label: 'Before · Original Bug (Trello #289)',
-        short: 'Before (Bug)',
+      'plan-before': {
+        surface: 'Reading Plan',
+        label: 'Plan · Before (#289 Original Bug)',
+        short: 'Plan · Before (Bug)',
         dot: '#ef4444',
         recommended: false,
-        badge: 'Original Reported Bug',
-        summary: 'ReaderAudioControlPanel sits inside PlanReaderScreen below Isaiah 2 and behind the left vertical stage timeline.',
+        summary: 'Original Trello #289 bug: ReaderAudioControlPanel sat inside embedded PlanReaderScreen below Isaiah 2 and behind the left vertical timeline.',
         bullets: [
           '<strong>Overlap bug:</strong> Step bubble <code>2</code> covers the <code>0:16</code> elapsed timestamp in <code>Playing (Expanded)</code>.',
-          '<strong>Gutter collision:</strong> At <code>leftContentPadding: 48px</code>, active-verse bar (<code>x = 37..40.5</code>) paints behind timeline circles (<code>x = 10..42</code>).'
+          '<strong>Gutter collision:</strong> Active-verse bar (<code>x = 37..40.5</code>) overlaps the timeline column (<code>x = 10..42</code>).'
         ]
       }
+    };
+
+    // Back-compat mapping for previously shared URLs (?left=option-b&right=pr-132)
+    const LEGACY_MAP = {
+      'option-b': 'plan-option-b',
+      'option-c': 'plan-option-c',
+      'pr-132': 'plan-pr-132',
+      'before': 'plan-before',
+      'option-a': 'plan-option-b'
+    };
+
+    const resolveVariant = (v, fallback) => {
+      const mapped = LEGACY_MAP[v] || v;
+      return VARIANTS[mapped] ? mapped : fallback;
     };
 
     const EQ_FRAMES = [
@@ -743,71 +859,89 @@
       [8, 11, 12]
     ];
 
-    const STEPS = [
+    const CHAPTERS = [
       {
         title: 'Isaiah 1',
+        kkTitle: 'Ишая 1',
         heading: 'Яһуда халқының күнәсі мен тәубеге шақыру',
         completed: true,
         verses: [
           { num: '1', startSec: 0, text: 'Яһуда патшалары Ұзия, Жотам, Ахаз және Езекияның билік құрған кездерінде Амос ұлы Ишаяға Яһуда мен Иерусалим туралы берілген аян:' },
           { num: '2', startSec: 12, text: '«Тыңда, көк аспан! Құлақ сал, жер-жаһан!\nЖаратқан Ие сөйлеп тұр:\nМен ұлдарымды өсіріп, тәрбиеледім,\nБірақ олар Маған қарсы шықты.' },
-          { num: '3', startSec: 26, text: 'Өгіз өз иесін, есек қожайынының ақырын біледі,\nАл Исраил Мені білмейді,\nХалқым түсінбейді».' }
+          { num: '3', startSec: 26, text: 'Өгіз өз иесін, есек қожайынының ақырын біледі,\nАл Исраил Мені білмейді,\nХалқым түсінбейді».' },
+          { num: '4', startSec: 40, text: 'О, күнәкар халық, ауыр қылмысқа батқан ел, зұлымдардың ұрпағы, бұзылған балалар! Олар Жаратқан Иеден бас тартты.' }
         ]
       },
       {
         title: 'Isaiah 2',
+        kkTitle: 'Ишая 2',
         heading: 'Құдайға мойынсұнған халықтардың Сионда татуласуы',
         completed: false,
         verses: [
           { num: '1', startSec: 0, text: 'Құдайдың Яһуда елі мен Иерусалим қаласы туралы Амос ұлы Ишаяға аян арқылы білдірген хабары:' },
           { num: '2', startSec: 12, text: 'Кейінгі заманда [a] Жаратқан Иенің\n  Киелі үйі тұрған Сион тауы\n  Бастысы болады бар тау-төбелердің,\n  Бәрінен де оның атақ-даңқы\n  Әлдеқайда жоғары болып қалады.' },
           { num: '3', startSec: 28, text: 'Көптеген халықтар келіп: «Жүріңдер, Жаратқан Иенің тауына, Жақыптың Құдайының үйіне көтерілейік! Ол бізге Өз жолдарын үйретсін, біз Оның соқпақтарымен жүрейік!» — дейді.' },
-          { num: '4', startSec: 46, text: 'Ол халықтар арасында төрелік етіп, көптеген елдердің дауын шешеді. Олар семсерлерінен соқаның тісін, найзаларынан орақ соғады.' }
+          { num: '4', startSec: 46, text: 'Ол халықтар арасында төрелік етіп, көптеген елдердің дауын шешеді. Олар семсерлерінен соқаның тісін, найзаларынан орақ соғады. Халық халыққа қарсы семсер көтермейді, соғысуды енді үйренбейді.' },
+          { num: '5', startSec: 60, text: 'Жақып әулеті, келіңдер, Жаратқан Иенің нұрына бөленіп жүрейік!' }
         ]
       },
       {
         title: 'Isaiah 3',
+        kkTitle: 'Ишая 3',
         heading: 'Иерусалим мен Яһудаға төнген сот',
         completed: false,
         verses: [
           { num: '1', startSec: 0, text: 'Міне, Әлемнің Иесі — Құдіретті Жаратқан Ие Иерусалим мен Яһудадан барлық тірек пен сүйенішті — барлық нан мен су қорын алып қояды.' },
           { num: '2', startSec: 14, text: 'Батыр мен жауынгерді, би мен пайғамбарды, сәуегей мен ақсақалды,' },
-          { num: '3', startSec: 26, text: 'Елубасы мен құрметті кісіні, кеңесшіні, шебер ұста мен шешенді алып кетеді.' }
+          { num: '3', startSec: 26, text: 'Елубасы мен құрметті кісіні, кеңесшіні, шебер ұста мен шешенді алып кетеді.' },
+          { num: '4', startSec: 40, text: 'Оларға балаларды басшы етіп қоямын, сәбилер оларға билік жүргізеді.' }
         ]
       },
       {
         title: 'Isaiah 4',
+        kkTitle: 'Ишая 4',
         heading: 'Сионның қалдығының жаңаруы',
         completed: false,
         verses: [
           { num: '1', startSec: 0, text: 'Сол күні жеті әйел бір еркекті ұстап алып: «Өз нанымызды жеп, өз киімімізді киеміз, тек сенің атыңмен аталайықшы, масқарамызды кетірші», — дейді.' },
-          { num: '2', startSec: 16, text: 'Сол күні Жаратқан Иенің Өскіні әсем де даңқты болады, ал елдің өнімі Исраилдің аман қалғандарына мақтаныш пен көрік береді.' }
+          { num: '2', startSec: 16, text: 'Сол күні Жаратқан Иенің Өскіні әсем де даңқты болады, ал елдің өнімі Исраилдің аман қалғандарына мақтаныш пен көрік береді.' },
+          { num: '3', startSec: 34, text: 'Сионда аман қалғандар мен Иерусалимде тірі қалғандардың бәрі «қасиетті» деп аталады.' }
         ]
       }
     ];
 
-    const validVariant = (v, fallback) => (VARIANTS[v] ? v : fallback);
-    const initialPreset = params.get('state') || 'playing-collapsed';
+    const initialPreset = params.get('state') || 'playing-expanded';
 
     const state = {
-      leftVariant: validVariant(params.get('left'), 'option-b'),
-      rightVariant: validVariant(params.get('right'), 'pr-132'),
+      leftVariant: resolveVariant(params.get('left'), 'reader-gutter'),
+      rightVariant: resolveVariant(params.get('right'), 'plan-option-b'),
       narrowMode: params.get('mode') === 'stack' ? 'stack' : 'single',
       dark: params.get('theme') !== 'light',
+      versePerLine: params.get('vpl') === '1',
+      timingsEnabled: params.get('timings') !== '0',
       status: 'playing',
-      expanded: false,
+      expanded: true,
       activeStep: Math.min(3, Math.max(0, Number(params.get('step') ?? 1) || 1)),
       speedIdx: 0,
       speeds: [1.0, 1.5, 2.0],
       speedLabels: ['1×', '1.5×', '2×'],
-      durationSec: 64,
+      durationSec: 74,
       positionSec: 16.0,
       scrubSec: null,
       showGuides: params.get('guides') === '1',
       phoneWidth: [360, 390, 430].includes(Number(params.get('w'))) ? Number(params.get('w')) : 390,
       eqFrameIdx: 0,
       loadingTimer: null,
-      stepDrawerOpen: { left: false, right: false }
+      stepDrawerOpen: { left: false, right: false },
+      chapterPickerSlot: null,
+      downloadSheetSlot: null,
+      downloadedChapters: new Set(),
+      downloadingChapter: null,
+      downloadProgress: 0,
+      downloadTimer: null,
+      toastMessage: null,
+      toastTimer: null,
+      followSuspended: { left: false, right: false }
     };
 
     function applyPreset(preset, { autoResolveLoading = false } = {}) {
@@ -818,6 +952,7 @@
           state.status = 'idle';
           state.expanded = false;
           state.positionSec = 0;
+          state.followSuspended = { left: false, right: false };
           break;
         case 'loading':
           state.status = 'loading';
@@ -829,7 +964,7 @@
                 state.positionSec = 12;
                 renderAll();
               }
-            }, 1200);
+            }, 1100);
           }
           break;
         case 'playing-collapsed':
@@ -855,13 +990,48 @@
     }
 
     function currentPresetKey() {
-      if (state.status === 'playing') {
-        return state.expanded ? 'playing-expanded' : 'playing-collapsed';
-      }
+      if (state.status === 'playing') return state.expanded ? 'playing-expanded' : 'playing-collapsed';
       return state.status;
     }
 
     applyPreset(initialPreset);
+
+    function showToast(msg) {
+      clearTimeout(state.toastTimer);
+      state.toastMessage = msg;
+      renderAll();
+      state.toastTimer = setTimeout(() => {
+        state.toastMessage = null;
+        renderAll();
+      }, 2400);
+    }
+
+    function startChapterDownload(chIdx) {
+      clearInterval(state.downloadTimer);
+      state.downloadSheetSlot = null;
+      state.downloadingChapter = chIdx;
+      state.downloadProgress = 0.08;
+      renderAll();
+      state.downloadTimer = setInterval(() => {
+        state.downloadProgress += 0.18;
+        if (state.downloadProgress >= 1) {
+          clearInterval(state.downloadTimer);
+          state.downloadingChapter = null;
+          state.downloadProgress = 0;
+          state.downloadedChapters.add(chIdx);
+          showToast(`${CHAPTERS[chIdx].title} audio downloaded for offline playback.`);
+        } else {
+          renderAll();
+        }
+      }, 280);
+    }
+
+    function cancelDownload() {
+      clearInterval(state.downloadTimer);
+      state.downloadingChapter = null;
+      state.downloadProgress = 0;
+      renderAll();
+    }
 
     function formatTime(sec) {
       const s = Math.max(0, Math.floor(sec));
@@ -870,9 +1040,10 @@
       return `${m}:${String(r).padStart(2, '0')}`;
     }
 
-    function activeVerseForTime(sec, step) {
-      let chosen = step.verses[0].num;
-      for (const v of step.verses) {
+    function activeVerseForTime(sec, chapter) {
+      if (!state.timingsEnabled) return null;
+      let chosen = chapter.verses[0].num;
+      for (const v of chapter.verses) {
         if (sec >= v.startSec) chosen = v.num;
       }
       return chosen;
@@ -882,23 +1053,29 @@
       return state.status === 'loading' || state.status === 'playing' || state.status === 'paused';
     }
 
-    function isSpotlightMode(variant) {
-      return variant === 'option-b';
+    function isReaderVariant(variant) {
+      return variant === 'reader-gutter' || variant === 'reader-spotlight';
+    }
+
+    function usesSpotlight(variant) {
+      return variant === 'plan-option-b' || variant === 'reader-spotlight';
     }
 
     function showsVerticalTimeline(variant) {
-      if (variant === 'option-c') return !isAudioActive();
-      return true; // before, pr-132, option-b
+      if (isReaderVariant(variant)) return false;
+      if (variant === 'plan-option-c') return !isAudioActive();
+      return true;
     }
 
     function leftPaddingFor(variant) {
-      if (variant === 'option-c') return isAudioActive() ? 20 : 48;
-      if (variant === 'option-b') return 48;
-      if (variant === 'pr-132') return 56;
-      return 48; // before
+      if (isReaderVariant(variant)) return 20;
+      if (variant === 'plan-option-c') return isAudioActive() ? 20 : 48;
+      if (variant === 'plan-option-b') return 48;
+      if (variant === 'plan-pr-132') return 56;
+      return 48;
     }
 
-    function buildAudioControlPanelHTML(variant) {
+    function buildAudioControlPanelHTML(slot, variant) {
       const displaySec = state.scrubSec !== null ? state.scrubSec : state.positionSec;
       const isLoading = state.status === 'loading' && state.scrubSec === null;
       const isPlaying = state.status === 'playing';
@@ -909,7 +1086,10 @@
       const timeText = isLoading ? '--:--' : formatTime(displaySec);
       const speedText = state.speedLabels[state.speedIdx];
       const openDrawer = state.expanded && state.status !== 'idle';
-      const showOverlapGuide = variant === 'before' && state.showGuides && openDrawer;
+      const showOverlapGuide = variant === 'plan-before' && state.showGuides && openDrawer;
+
+      const isDownloaded = state.downloadedChapters.has(state.activeStep);
+      const isDownloading = state.downloadingChapter === state.activeStep;
 
       let primaryIcon = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>`;
       if (isLoading) {
@@ -919,6 +1099,20 @@
       } else if (isError) {
         primaryIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>`;
       }
+
+      const downloadBtnHTML = isDownloading
+        ? `<button data-action="cancel-download" type="button" title="Cancel download (${Math.round(state.downloadProgress * 100)}%)"
+             style="width:32px; height:32px; border:none; background:transparent; color:var(--app-primary); display:flex; align-items:center; justify-content:center; cursor:pointer; position:relative;">
+             <span class="spinner" style="width:20px; height:20px; border-width:2px; border-color:var(--app-primary); position:absolute;"></span>
+             <span style="font-size:11px; font-weight:800;">×</span>
+           </button>`
+        : `<button data-action="open-download-sheet" data-slot="${slot}" type="button" title="${isDownloaded ? 'Offline audio downloaded' : 'Download offline audio'}"
+             style="width:32px; height:32px; border:none; background:transparent; color:${isDownloaded ? 'var(--app-primary)' : 'var(--app-text-sec)'}; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:8px;">
+             ${isDownloaded
+               ? `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/><line x1="5" y1="20" x2="19" y2="20"/></svg>`
+               : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>`
+             }
+           </button>`;
 
       return `
         <div class="audio-drawer-wrap ${openDrawer ? 'is-open' : 'is-closed'}" style="position:relative; flex-shrink:0;">
@@ -939,60 +1133,9 @@
               <button data-action="stop" type="button" ${canStop ? '' : 'disabled'} title="Stop audio" style="width:32px; height:32px; border:none; background:transparent; color:${canStop ? 'var(--app-text-sec)' : 'var(--app-text-disabled)'}; display:flex; align-items:center; justify-content:center; cursor:${canStop ? 'pointer' : 'default'}; border-radius:8px;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
               </button>
-              <button type="button" title="Download audio" style="width:32px; height:32px; border:none; background:transparent; color:var(--app-text-sec); display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:8px;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
-              </button>
+              ${downloadBtnHTML}
             </div>
           </div>
-        </div>
-      `;
-    }
-
-    // Matches lib/presentation/widgets/plans/plan_stage_timeline.dart (PlanHorizontalStageStepper)
-    function buildHorizontalStepperHTML(slot) {
-      const drawerOpen = !!state.stepDrawerOpen[slot];
-      const allDone = STEPS.every((s) => s.completed);
-
-      const items = STEPS.map((s, idx) => {
-        const isCurrent = idx === state.activeStep;
-        const isDone = s.completed;
-        const bubble = isCurrent
-          ? `<button data-action="step" data-step-idx="${idx}" type="button" style="height:28px; padding:0 10px; border-radius:14px; border:none; background:var(--app-primary); color:var(--app-on-primary); display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 0 0 2.5px var(--app-timeline-glow);">
-               ${isDone
-                 ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
-                 : `<span>${idx + 1}</span>`
-               }
-               <span style="max-width:96px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${s.title}</span>
-             </button>`
-          : `<button data-action="step" data-step-idx="${idx}" type="button" style="width:26px; height:26px; border-radius:9999px; background:${isDone ? 'var(--app-primary)' : 'var(--app-card)'}; border:${isDone ? 'none' : '1.5px solid var(--app-border)'}; color:${isDone ? 'var(--app-on-primary)' : 'var(--app-text-sec)'}; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; cursor:pointer;">
-               ${isDone
-                 ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
-                 : `${idx + 1}`
-               }
-             </button>`;
-
-        const connector = `<span style="width:12px; height:2.5px; margin:0 4px; border-radius:2px; background:${isDone ? 'var(--app-primary)' : 'var(--app-border)'}; display:inline-block;"></span>`;
-        return bubble + connector;
-      }).join('');
-
-      const flagBubble = `
-        <span style="width:26px; height:26px; border-radius:9999px; background:${allDone ? 'var(--app-primary)' : 'var(--app-card)'}; border:${allDone ? 'none' : '1.5px solid var(--app-border)'}; color:${allDone ? 'var(--app-on-primary)' : 'var(--app-text-sec)'}; display:inline-flex; align-items:center; justify-content:center;">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-        </span>
-      `;
-
-      return `
-        <div style="flex-shrink:0;">
-          <div style="padding: 6px 16px 8px 16px; display:flex; align-items:center; gap:6px;">
-            <div style="flex:1; display:flex; align-items:center; justify-content:center; overflow-x:auto;">
-              ${items}${flagBubble}
-            </div>
-            <button data-action="toggle-step-drawer" data-slot="${slot}" type="button" title="Expand all steps"
-              style="width:28px; height:28px; border:none; border-radius:10px; background:transparent; color:var(--app-text-sec); display:flex; align-items:center; justify-content:center; cursor:pointer;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${drawerOpen ? 180 : 0}deg); transition:transform 180ms ease;"><polyline points="6 9 12 15 18 9"/></svg>
-            </button>
-          </div>
-          ${drawerOpen ? buildStepDrawerHTML(slot) : ''}
         </div>
       `;
     }
@@ -1000,7 +1143,7 @@
     function buildStepDrawerHTML(slot) {
       return `
         <div style="margin: 0 16px 8px 16px; padding: 8px 12px; background:var(--app-card); border:1px solid var(--app-border); border-radius:14px;">
-          ${STEPS.map((s, idx) => {
+          ${CHAPTERS.map((s, idx) => {
             const isCurrent = idx === state.activeStep;
             const isDone = s.completed;
             return `
@@ -1021,10 +1164,10 @@
     function buildTimelineHTML() {
       return `
         <div class="timeline-rail">
-          ${STEPS.map((s, idx) => {
+          ${CHAPTERS.map((s, idx) => {
             const isActive = idx === state.activeStep;
             const isDone = s.completed;
-            const prevDone = idx > 0 && STEPS[idx - 1].completed;
+            const prevDone = idx > 0 && CHAPTERS[idx - 1].completed;
             const size = isActive ? 32 : 28;
             const borderW = isActive ? 2 : 1;
             const bg = isActive ? 'var(--app-card)' : (isDone ? 'var(--app-primary)' : 'var(--app-card)');
@@ -1041,7 +1184,7 @@
                   style="width:${size}px; height:${size}px; background:${bg}; border:${borderW}px solid ${borderColor}; ${glow}">
                   ${content}
                 </div>
-                ${idx < STEPS.length - 1 ? `<div class="timeline-connector" style="background:${isDone ? 'var(--app-primary)' : 'var(--app-border)'};"></div>` : ''}
+                ${idx < CHAPTERS.length - 1 ? `<div class="timeline-connector" style="background:${isDone ? 'var(--app-primary)' : 'var(--app-border)'};"></div>` : ''}
               </div>
             `;
           }).join('')}
@@ -1049,14 +1192,14 @@
       `;
     }
 
-    function buildVerticalAudioRailHTML(slot, step) {
+    function buildVerticalAudioRailHTML(slot, chapter) {
       if (!isAudioActive()) return '';
       const isLoading = state.status === 'loading' && state.scrubSec === null;
       const effSec = state.scrubSec !== null ? state.scrubSec : state.positionSec;
       const pct = Math.max(0, Math.min(1, effSec / state.durationSec));
       const pctStr = (pct * 100).toFixed(2);
       const isDragging = state.scrubSec !== null;
-      const verseNum = activeVerseForTime(effSec, step);
+      const verseNum = activeVerseForTime(effSec, chapter);
       const chapterNum = state.activeStep + 1;
 
       if (isLoading) {
@@ -1069,21 +1212,102 @@
         `;
       }
 
+      const calloutText = verseNum
+        ? `${chapterNum}:${verseNum} · ${formatTime(effSec)}`
+        : formatTime(effSec);
+
       return `
         <div class="vertical-audio-rail" data-rail="${slot}" title="Drag vertically to scrub audio">
           <div style="position:absolute; right:7px; top:0; bottom:0; width:4px; border-radius:2px; background:var(--app-rail-track);"></div>
           <div data-live="rail-fill" style="position:absolute; right:7px; top:0; height:${pctStr}%; width:4px; border-radius:2px; background:var(--app-primary);"></div>
-          ${step.verses.map((v) => {
+          ${state.timingsEnabled ? chapter.verses.map((v) => {
             const tickPct = (v.startSec / state.durationSec) * 100;
             const active = v.num === verseNum;
             return `<div data-live-tick="${v.num}" style="position:absolute; right:${active ? 4.2 : 6}px; top:${tickPct.toFixed(2)}%; width:${active ? 9.5 : 6}px; height:2px; border-radius:1px; background:${active ? 'var(--app-primary)' : 'var(--app-rail-tick)'};"></div>`;
-          }).join('')}
+          }).join('') : ''}
           <div data-live="rail-thumb" style="position:absolute; right:${isDragging ? 1 : 2.8}px; top:calc(${pctStr}% - ${isDragging ? 8 : 6.2}px); width:${isDragging ? 16 : 12.4}px; height:${isDragging ? 16 : 12.4}px; border-radius:9999px; background:var(--app-primary); border:2px solid var(--app-surface); box-shadow:0 1px 4px var(--app-shadow);"></div>
           ${isDragging ? `
             <div data-live="rail-callout" style="position:absolute; right:34px; top:calc(${pctStr}% - 14px); background:var(--app-primary); color:var(--app-on-primary); padding:4px 10px; border-radius:14px; font-size:12px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; box-shadow:0 2px 8px var(--app-shadow);">
-              ${chapterNum}:${verseNum} · ${formatTime(effSec)}
+              ${calloutText}
             </div>
           ` : ''}
+        </div>
+      `;
+    }
+
+    function buildDownloadSheetHTML(chapter) {
+      const isDownloaded = state.downloadedChapters.has(state.activeStep);
+      const bookDownloadedCount = state.downloadedChapters.size;
+      return `
+        <div class="sheet-backdrop" data-action="close-sheets">
+          <div class="sheet-panel" onclick="event.stopPropagation()">
+            <div class="sheet-handle"></div>
+            <div style="padding: 2px 20px 10px; font-size:18px; font-weight:700;">${chapter.kkTitle} (${chapter.title})</div>
+            ${isDownloaded
+              ? `<button class="sheet-item" data-action="delete-chapter-audio" type="button">
+                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                   <div>
+                     <div style="font-size:14px; font-weight:700; color:#ef4444;">Delete Chapter ${state.activeStep + 1} Audio</div>
+                     <div style="font-size:12px; color:var(--app-text-sec);">Chapter audio downloaded offline</div>
+                   </div>
+                 </button>`
+              : `<button class="sheet-item" data-action="download-chapter-audio" type="button">
+                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--app-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+                   <div>
+                     <div style="font-size:14px; font-weight:700;">Download Chapter ${state.activeStep + 1} Audio</div>
+                     <div style="font-size:12px; color:var(--app-text-sec);">Listen offline with synced verse timings</div>
+                   </div>
+                 </button>`
+            }
+            <div style="height:1px; background:var(--app-border); margin:4px 0;"></div>
+            <button class="sheet-item" data-action="download-book-audio" type="button">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--app-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <div>
+                <div style="font-size:14px; font-weight:700;">Download Book Audio (66 chapters)</div>
+                <div style="font-size:12px; color:var(--app-text-sec);">${bookDownloadedCount}/66 chapters available offline</div>
+              </div>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildChapterPickerSheetHTML() {
+      return `
+        <div class="sheet-backdrop" data-action="close-sheets">
+          <div class="sheet-panel" onclick="event.stopPropagation()">
+            <div class="sheet-handle"></div>
+            <div style="padding: 2px 20px 10px; font-size:16px; font-weight:700;">Select Chapter — Ишая (Isaiah)</div>
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:4px 20px 8px;">
+              ${CHAPTERS.map((c, idx) => {
+                const active = idx === state.activeStep;
+                return `<button data-action="pick-chapter" data-step-idx="${idx}" type="button"
+                  style="height:44px; border-radius:12px; border:1px solid ${active ? 'var(--app-primary)' : 'var(--app-border)'}; background:${active ? 'var(--app-day-badge-bg)' : 'var(--app-surface)'}; color:${active ? 'var(--app-primary)' : 'var(--app-text)'}; font-size:15px; font-weight:700; cursor:pointer;">${idx + 1}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildReaderBottomNavHTML() {
+      const items = [
+        { label: 'Home', active: false, icon: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>' },
+        { label: 'Read', active: true, icon: '<path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a3 3 0 0 1 2 1 3 3 0 0 1 2-1h5.5A2.5 2.5 0 0 1 22 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14a2 2 0 0 0-2 2 2 2 0 0 0-2-2H3.5A1.5 1.5 0 0 1 2 18.5z"/>' },
+        { label: 'Plans', active: false, icon: '<rect x="3" y="4" width="18" height="17" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>' },
+        { label: 'Search', active: false, icon: '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>' },
+        { label: 'Profile', active: false, icon: '<circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/>' }
+      ];
+      return `
+        <div style="background:var(--app-card); border-top:1px solid var(--app-border); padding:6px 6px 10px; display:grid; grid-template-columns:repeat(5,1fr); flex-shrink:0;">
+          ${items.map((it) => `
+            <div style="display:flex; flex-direction:column; align-items:center; gap:3px; color:${it.active ? 'var(--app-primary)' : 'var(--app-nav-idle)'};">
+              <div style="width:46px; height:26px; border-radius:13px; background:${it.active ? 'var(--app-nav-indicator)' : 'transparent'}; display:flex; align-items:center; justify-content:center;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${it.icon}</svg>
+              </div>
+              <span style="font-size:11px; font-weight:${it.active ? 700 : 500};">${it.label}</span>
+            </div>
+          `).join('')}
         </div>
       `;
     }
@@ -1094,28 +1318,29 @@
       container.className = `phone-screen ${state.dark ? 'app-dark' : 'app-light'}`;
       container.dataset.variant = variant;
 
-      const isBefore = variant === 'before';
-      const isOptionB = variant === 'option-b';
-      const isOptionC = variant === 'option-c';
+      const isReader = isReaderVariant(variant);
+      const isBefore = variant === 'plan-before';
+      const isSpotlight = usesSpotlight(variant);
+      const isOptionC = variant === 'plan-option-c';
       const showVTimeline = showsVerticalTimeline(variant);
       const leftPad = leftPaddingFor(variant);
-      const step = STEPS[state.activeStep];
+      const chapter = CHAPTERS[state.activeStep];
       const effSec = state.scrubSec !== null ? state.scrubSec : state.positionSec;
-      const syncActive = state.status === 'playing' || state.status === 'paused';
-      const activeVerseNum = syncActive ? activeVerseForTime(effSec, step) : null;
-      const spotlightDim = isOptionB && state.status === 'playing';
+      const syncActive = state.timingsEnabled && (state.status === 'playing' || state.status === 'paused');
+      const activeVerseNum = syncActive ? activeVerseForTime(effSec, chapter) : null;
+      const spotlightDim = isSpotlight && state.timingsEnabled && state.status === 'playing';
       const eqHeights = state.status === 'playing' ? EQ_FRAMES[state.eqFrameIdx] : [4, 4, 4];
 
       let toolbarTriggerHTML;
       if (state.status === 'idle' || state.status === 'error') {
         toolbarTriggerHTML = `
-          <button data-action="start-audio" type="button" title="Start audio playback (1-tap)" style="width:40px; height:40px; border:none; background:transparent; color:${state.dark ? 'var(--app-text)' : 'var(--app-primary)'}; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:9999px;">
+          <button data-action="start-audio" type="button" title="1-tap play audio" style="width:40px; height:40px; border:none; background:transparent; color:${state.dark ? 'var(--app-text)' : 'var(--app-primary)'}; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:9999px;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
           </button>
         `;
       } else if (state.status === 'loading') {
         toolbarTriggerHTML = `
-          <button data-action="toggle-drawer" type="button" title="Loading audio — tap to expand controls"
+          <button data-action="toggle-drawer" type="button" title="Loading — tap to expand controls"
             style="height:34px; min-width:54px; padding:0 10px; border-radius:17px; background:var(--app-pill-bg); border:1px solid ${state.expanded ? 'var(--app-pill-active-border)' : 'var(--app-pill-border)'}; display:flex; align-items:center; justify-content:center; cursor:pointer;">
             <span class="spinner" style="width:16px; height:16px; border-width:2px; border-color:${state.dark ? 'var(--app-text)' : 'var(--app-primary)'}; display:inline-block;"></span>
           </button>
@@ -1136,16 +1361,26 @@
         `;
       }
 
-      const versesHTML = step.verses.map((v) => {
+      const versesHTML = chapter.verses.map((v) => {
         const isActive = activeVerseNum === v.num;
         const formattedText = v.text
           .replace('[a]', `<span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:5px; background:var(--app-footnote-bg); border:1px solid var(--app-border); color:var(--app-verse-num); font-family:system-ui,sans-serif; font-size:12px; font-weight:700; vertical-align:middle; margin:0 3px;">a</span>`)
           .replace(/\n/g, '<br/>');
 
         const rowOpacity = spotlightDim ? (isActive ? 1 : 0.48) : 1;
-        const showLeftGutterBar = !isOptionB;
+        const showLeftGutterBar = !isSpotlight;
 
-        const verseNumHTML = isOptionB
+        if (state.versePerLine) {
+          return `
+            <div data-verse-row="${v.num}" class="vpl-row app-serif" style="opacity:${rowOpacity};">
+              ${showLeftGutterBar ? `<div data-verse-bar="${v.num}" style="position:absolute; left:-11px; top:4px; bottom:4px; width:3.5px; border-radius:2px; background:var(--app-primary); opacity:${isActive ? 1 : 0}; transition:opacity 180ms ease;"></div>` : ''}
+              <span data-verse-num="${v.num}" style="width:26px; text-align:right; flex-shrink:0; font-family:system-ui,sans-serif; font-size:13px; padding-top:3px; font-weight:${isActive ? 800 : 700}; color:${isActive ? 'var(--app-primary)' : 'var(--app-verse-num)'}; ${isSpotlight && isActive ? 'background:var(--app-verse-badge-bg); border-radius:6px; text-align:center; padding:2px 4px;' : ''}">${v.num}</span>
+              <span style="flex:1;">${formattedText}</span>
+            </div>
+          `;
+        }
+
+        const verseNumHTML = isSpotlight
           ? `<span data-verse-num="${v.num}" style="font-family:system-ui,sans-serif; font-size:13px; font-weight:${isActive ? 800 : 700}; color:${isActive ? 'var(--app-primary)' : 'var(--app-verse-num)'}; background:${isActive ? 'var(--app-verse-badge-bg)' : 'transparent'}; padding:${isActive ? '1px 6px' : '0'}; border-radius:6px; margin-right:6px; transition:all 180ms ease;">${v.num}</span>`
           : `<span data-verse-num="${v.num}" style="font-family:system-ui,sans-serif; font-size:14px; font-weight:${isActive ? 800 : 700}; color:${isActive ? 'var(--app-primary)' : 'var(--app-verse-num)'}; margin-right:5px;">${v.num}</span>`;
 
@@ -1162,45 +1397,97 @@
         <div class="guide-layer">
           ${showVTimeline ? `<div style="position:absolute; left:10px; top:${!isBefore && drawerOpen ? 156 : 94}px; bottom:74px; width:32px; background:rgba(59,130,246,0.12); border-left:1px dashed #3b82f6; border-right:1px dashed #3b82f6;"></div>` : ''}
           <div style="position:absolute; left:${leftPad}px; top:${!isBefore && drawerOpen ? 156 : 94}px; bottom:74px; width:1px; border-left:1px dashed ${isBefore ? '#ef4444' : '#10b981'};"></div>
-          <div style="position:absolute; left:${Math.min(leftPad + 6, 120)}px; bottom:84px; padding:3px 7px; border-radius:6px; font-size:12px; font-weight:700; background:${isBefore ? 'rgba(239,68,68,0.92)' : 'rgba(16,185,129,0.92)'}; color:#ffffff;">
-            ${isOptionB
-              ? 'left: 48px · spotlight focus (0 extra left lines)'
-              : isOptionC
-                ? (isAudioActive() ? 'left: 20px · timeline collapsed to 2/4 chip' : 'left: 48px · idle timeline visible')
-                : variant === 'pr-132'
-                  ? 'left: 56px · bar x=45..48.5 (2 left cyan tracks)'
-                  : 'left: 48px · collision with timeline x=10..42!'
+          <div style="position:absolute; left:${Math.min(leftPad + 6, 110)}px; bottom:84px; padding:3px 7px; border-radius:6px; font-size:12px; font-weight:700; background:${isBefore ? 'rgba(239,68,68,0.92)' : 'rgba(16,185,129,0.92)'}; color:#ffffff;">
+            ${variant === 'reader-gutter'
+              ? 'Reader · left: 20px · bar x=9..12.5'
+              : variant === 'reader-spotlight'
+                ? 'Reader · left: 20px · Spotlight focus'
+                : variant === 'plan-option-b'
+                  ? 'Plan · left: 48px · Spotlight (0 extra left lines)'
+                  : variant === 'plan-option-c'
+                    ? (isAudioActive() ? 'Plan · left: 20px · timeline collapsed' : 'Plan · left: 48px · idle timeline')
+                    : variant === 'plan-pr-132'
+                      ? 'Plan · left: 56px · bar x=45..48.5 (2 left tracks)'
+                      : 'Plan · left: 48px · collides with timeline x=10..42!'
             }
           </div>
         </div>
       ` : '';
 
-      const errorSnackHTML = state.status === 'error' ? `
-        <div class="snackbar">
-          <span>Unable to load chapter audio. Check connection.</span>
-          <button data-action="retry-audio" type="button">Retry</button>
-        </div>
-      ` : '';
+      const snackbarHTML = state.status === 'error'
+        ? `<div class="snackbar"><span>Unable to load chapter audio. Check connection.</span><button data-action="retry-audio" type="button">Retry</button></div>`
+        : (state.toastMessage ? `<div class="snackbar is-info"><span>${state.toastMessage}</span></div>` : '');
 
-      // Option C title row shows tappable step pill when timeline collapsed
-      const optionCStepDrawerOpen = isOptionC && isAudioActive() && !!state.stepDrawerOpen[slot];
-      const titleRowHTML = `
-          <div style="padding: 14px 20px 8px ${leftPad}px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0;">
-            <div class="app-serif" style="font-size:22px; font-weight:700; line-height:1.25; color:var(--app-text);">${step.title}</div>
-            ${isOptionC && isAudioActive() ? `
-              <button data-action="toggle-step-drawer" data-slot="${slot}" type="button"
-                style="padding:4px 10px; border-radius:999px; background:var(--app-card); border:1px solid var(--app-border); color:var(--app-primary); font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
-                <span>Step ${state.activeStep + 1}/${STEPS.length}</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${optionCStepDrawerOpen ? 180 : 0}deg); transition:transform 180ms ease;"><polyline points="6 9 12 15 18 9"/></svg>
+      const appBarHTML = isReader
+        ? `
+          <!-- ReaderAppBar (centered book/chapter dropdown + right 3-stage audio trigger) -->
+          <div style="height:56px; padding:0 8px 0 12px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; background:var(--app-surface);">
+            <div style="width:54px; display:flex; align-items:center; gap:2px;">
+              <button data-action="prev-ch" type="button" title="Previous chapter" style="width:26px; height:32px; border:none; background:transparent; color:var(--app-text-sec); cursor:pointer; display:flex; align-items:center; justify-content:center; border-radius:8px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
               </button>
-            ` : ''}
+              <button data-action="next-ch" type="button" title="Next chapter" style="width:26px; height:32px; border:none; background:transparent; color:var(--app-text-sec); cursor:pointer; display:flex; align-items:center; justify-content:center; border-radius:8px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+            <button data-action="open-chapter-picker" data-slot="${slot}" type="button"
+              style="border:none; background:transparent; padding:6px 10px; border-radius:8px; display:inline-flex; align-items:center; gap:4px; cursor:pointer; color:${state.dark ? 'var(--app-text)' : 'var(--app-primary)'};">
+              <span class="app-serif" style="font-size:18px; font-weight:600;">${chapter.kkTitle}</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div style="min-width:54px; display:flex; justify-content:flex-end;">${toolbarTriggerHTML}</div>
           </div>
-          ${optionCStepDrawerOpen ? buildStepDrawerHTML(slot) : ''}
+        `
+        : `
+          <!-- PlanDayScreen AppScreenBar -->
+          <div style="height:56px; padding:0 8px 0 4px; display:flex; align-items:center; gap:6px; flex-shrink:0; background:var(--app-surface);">
+            <div style="width:40px; height:40px; display:flex; align-items:center; justify-content:center; color:var(--app-text); flex-shrink:0;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </div>
+            <div style="flex:1; min-width:0; display:flex; align-items:center; gap:8px;">
+              <div style="flex:1; min-width:0; font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--app-text);">Bible in a Year (Chronological)</div>
+              <div style="flex-shrink:0; padding:4px 10px; border-radius:20px; background:var(--app-day-badge-bg); color:var(--app-primary); font-size:12px; font-weight:700;">Day 190 of 365</div>
+            </div>
+            <div style="flex-shrink:0; padding-left:4px;">${toolbarTriggerHTML}</div>
+          </div>
         `;
+
+      const optionCStepDrawerOpen = isOptionC && isAudioActive() && !!state.stepDrawerOpen[slot];
+      const planTitleRowHTML = isReader ? '' : `
+        <div style="padding: 14px 20px 8px ${leftPad}px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0;">
+          <div class="app-serif" style="font-size:22px; font-weight:700; line-height:1.25; color:var(--app-text);">${chapter.title}</div>
+          ${isOptionC && isAudioActive() ? `
+            <button data-action="toggle-step-drawer" data-slot="${slot}" type="button"
+              style="padding:4px 10px; border-radius:999px; background:var(--app-card); border:1px solid var(--app-border); color:var(--app-primary); font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+              <span>Step ${state.activeStep + 1}/${CHAPTERS.length}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          ` : ''}
+        </div>
+        ${optionCStepDrawerOpen ? buildStepDrawerHTML(slot) : ''}
+      `;
+
+      const showFollowButton = isReader && activeVerseNum && state.followSuspended[slot];
+
+      const bottomBarHTML = isReader
+        ? buildReaderBottomNavHTML()
+        : `
+          <div style="background:var(--app-card); border-top:1px solid var(--app-border); padding:10px 16px 14px 16px; flex-shrink:0;">
+            <button data-action="next-step" type="button" style="width:100%; height:48px; border-radius:14px; border:none; background:var(--app-primary); color:var(--app-on-primary); font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>${state.activeStep === CHAPTERS.length - 1 ? 'Finish Day' : 'Completed • Next'}</span>
+            </button>
+          </div>
+        `;
+
+      const activeModalHTML = state.downloadSheetSlot === slot
+        ? buildDownloadSheetHTML(chapter)
+        : (state.chapterPickerSlot === slot ? buildChapterPickerSheetHTML() : '');
 
       container.innerHTML = `
         ${guidesHTML}
-        ${errorSnackHTML}
+        ${snackbarHTML}
+        ${activeModalHTML}
 
         <!-- Status Bar -->
         <div style="height:36px; padding:0 20px; display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:600; color:var(--app-text); flex-shrink:0;">
@@ -1213,63 +1500,53 @@
           </div>
         </div>
 
-        <!-- AppScreenBar -->
-        <div style="height:56px; padding:0 8px 0 4px; display:flex; align-items:center; gap:6px; flex-shrink:0; background:var(--app-surface);">
-          <div style="width:40px; height:40px; display:flex; align-items:center; justify-content:center; color:var(--app-text); flex-shrink:0;">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-          </div>
-          <div style="flex:1; min-width:0; display:flex; align-items:center; gap:8px;">
-            <div style="flex:1; min-width:0; font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--app-text);">Bible in a Year (Chronological)</div>
-            <div style="flex-shrink:0; padding:4px 10px; border-radius:20px; background:var(--app-day-badge-bg); color:var(--app-primary); font-size:12px; font-weight:700;">Day 190 of 365</div>
-          </div>
-          <div style="flex-shrink:0; padding-left:4px;">${toolbarTriggerHTML}</div>
-        </div>
+        ${appBarHTML}
 
-        <!-- Hoisted Audio Panel (all variants except Before) -->
-        ${!isBefore ? buildAudioControlPanelHTML(variant) : ''}
+        <!-- Hoisted Stage 2 Audio Control Panel -->
+        ${!isBefore ? buildAudioControlPanelHTML(slot, variant) : ''}
 
-        <!-- Middle Viewport -->
+        <!-- Main Viewport -->
         <div style="flex:1; min-height:0; position:relative; display:flex; flex-direction:column;">
           ${showVTimeline ? buildTimelineHTML() : ''}
 
           <div style="flex:1; min-height:0; display:flex; flex-direction:column;">
-            ${titleRowHTML}
-            ${isBefore ? buildAudioControlPanelHTML(variant) : ''}
+            ${planTitleRowHTML}
+            ${isBefore ? buildAudioControlPanelHTML(slot, variant) : ''}
 
             <div style="flex:1; min-height:0; position:relative; overflow:hidden;">
-              ${(isOptionB || isOptionC) ? '<div class="scroll-fade-top"></div>' : ''}
-              <div data-role="reader-scroll" style="height:100%; overflow-y:auto; padding: 8px 22px 28px ${leftPad}px;">
-                <div class="app-serif" style="text-align:center; font-size:21px; font-weight:700; line-height:1.35; margin:8px 0 16px 0; color:var(--app-text);">${step.heading}</div>
+              ${(!isReader && (variant === 'plan-option-b' || variant === 'plan-option-c')) ? '<div class="scroll-fade-top"></div>' : ''}
+              <div data-role="reader-scroll" data-slot="${slot}" style="height:100%; overflow-y:auto; padding: ${isReader ? '14px' : '8px'} 22px 48px ${leftPad}px;">
+                <div class="app-serif" style="text-align:center; font-size:21px; font-weight:700; line-height:1.35; margin:6px 0 16px 0; color:var(--app-text);">${chapter.heading}</div>
                 ${versesHTML}
+                <div style="margin-top:24px; text-align:center; font-size:12px; color:var(--app-text-sec); opacity:0.6;">
+                  Киелі Кітап (KKAA) · ${chapter.title}
+                </div>
               </div>
-              ${buildVerticalAudioRailHTML(slot, step)}
+              ${buildVerticalAudioRailHTML(slot, chapter)}
+              ${showFollowButton ? `
+                <button class="follow-pill" data-action="resume-follow" data-slot="${slot}" type="button">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
+                  <span>Follow audio</span>
+                </button>
+              ` : ''}
             </div>
           </div>
         </div>
 
-        <!-- Static Bottom Control Bar -->
-        <div style="background:var(--app-card); border-top:1px solid var(--app-border); padding:10px 16px 14px 16px; flex-shrink:0;">
-          <button data-action="next-step" type="button" style="width:100%; height:48px; border-radius:14px; border:none; background:var(--app-primary); color:var(--app-on-primary); font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>${state.activeStep === STEPS.length - 1 ? 'Finish Day' : 'Completed • Next'}</span>
-          </button>
-        </div>
+        ${bottomBarHTML}
       `;
 
       const scroller = container.querySelector('[data-role="reader-scroll"]');
       if (scroller && prevScroll) scroller.scrollTop = prevScroll;
 
-      // Update header & notes card for this slot
       const meta = VARIANTS[variant];
       document.getElementById(`title-${slot}`).innerHTML = `
         <span class="dot" style="background:${meta.dot};"></span>
-        <span>${meta.short}</span>
+        <span class="surface-pill">${meta.surface}</span>
         ${meta.recommended ? '<span class="rec-tag">Recommended</span>' : ''}
       `;
       document.getElementById(`notes-${slot}`).innerHTML = `
-        <div class="heading">
-          <span>${meta.label}</span>
-        </div>
+        <div class="heading">${meta.label}</div>
         <div>${meta.summary}</div>
         ${meta.bullets.map((b, i) => `<div>${i + 1}. ${b}</div>`).join('')}
       `;
@@ -1278,20 +1555,22 @@
     }
 
     function updateLivePlaybackDOM() {
-      const step = STEPS[state.activeStep];
+      const chapter = CHAPTERS[state.activeStep];
       const effSec = state.scrubSec !== null ? state.scrubSec : state.positionSec;
       const pct = Math.max(0, Math.min(1, effSec / state.durationSec));
       const pctStr = (pct * 100).toFixed(2);
       const isDragging = state.scrubSec !== null;
-      const syncActive = state.status === 'playing' || state.status === 'paused';
-      const activeVerseNum = syncActive ? activeVerseForTime(effSec, step) : null;
+      const syncActive = state.timingsEnabled && (state.status === 'playing' || state.status === 'paused');
+      const activeVerseNum = syncActive ? activeVerseForTime(effSec, chapter) : null;
       const timeStr = (state.status === 'loading' && !isDragging) ? '--:--' : formatTime(effSec);
       const eqHeights = state.status === 'playing' ? EQ_FRAMES[state.eqFrameIdx] : [4, 4, 4];
       const chapterNum = state.activeStep + 1;
+      const calloutText = activeVerseNum ? `${chapterNum}:${activeVerseNum} · ${formatTime(effSec)}` : formatTime(effSec);
 
       document.querySelectorAll('.phone-screen').forEach((screen) => {
         const variant = screen.dataset.variant;
-        const spotlightDim = variant === 'option-b' && state.status === 'playing';
+        const isSpot = usesSpotlight(variant);
+        const spotlightDim = isSpot && state.timingsEnabled && state.status === 'playing';
 
         screen.querySelectorAll('[data-live="time"]').forEach((el) => { el.textContent = timeStr; });
         eqHeights.forEach((h, i) => {
@@ -1303,10 +1582,10 @@
         });
         screen.querySelectorAll('[data-live="rail-callout"]').forEach((el) => {
           el.style.top = `calc(${pctStr}% - 14px)`;
-          el.textContent = `${chapterNum}:${activeVerseForTime(effSec, step)} · ${formatTime(effSec)}`;
+          el.textContent = calloutText;
         });
         screen.querySelectorAll('[data-live-tick]').forEach((el) => {
-          const active = el.dataset.liveTick === activeVerseForTime(effSec, step);
+          const active = el.dataset.liveTick === activeVerseNum;
           el.style.right = active ? '4.2px' : '6px';
           el.style.width = active ? '9.5px' : '6px';
           el.style.background = active ? 'var(--app-primary)' : 'var(--app-rail-tick)';
@@ -1323,9 +1602,9 @@
           const active = el.dataset.verseNum === activeVerseNum;
           el.style.fontWeight = active ? '800' : '700';
           el.style.color = active ? 'var(--app-primary)' : 'var(--app-verse-num)';
-          if (variant === 'option-b') {
+          if (isSpot) {
             el.style.background = active ? 'var(--app-verse-badge-bg)' : 'transparent';
-            el.style.padding = active ? '1px 6px' : '0';
+            el.style.padding = active ? (state.versePerLine ? '2px 4px' : '1px 6px') : '0';
           }
         });
       });
@@ -1343,17 +1622,57 @@
         };
       });
       container.querySelectorAll('[data-action="toggle-step-drawer"]').forEach((el) => {
-        el.onclick = () => {
-          state.stepDrawerOpen[slot] = !state.stepDrawerOpen[slot];
-          renderAll();
-        };
+        el.onclick = () => { state.stepDrawerOpen[slot] = !state.stepDrawerOpen[slot]; renderAll(); };
       });
-      container.querySelectorAll('[data-action="drawer-step"]').forEach((el) => {
+      container.querySelectorAll('[data-action="drawer-step"], [data-action="pick-chapter"]').forEach((el) => {
         el.onclick = () => {
           state.activeStep = Number(el.dataset.stepIdx);
           state.stepDrawerOpen[slot] = false;
+          state.chapterPickerSlot = null;
           state.expanded = false;
           state.scrubSec = null;
+          state.positionSec = 0;
+          state.followSuspended = { left: false, right: false };
+          renderAll();
+        };
+      });
+      container.querySelectorAll('[data-action="open-chapter-picker"]').forEach((el) => {
+        el.onclick = () => { state.chapterPickerSlot = slot; renderAll(); };
+      });
+      container.querySelectorAll('[data-action="open-download-sheet"]').forEach((el) => {
+        el.onclick = () => { state.downloadSheetSlot = slot; renderAll(); };
+      });
+      container.querySelectorAll('[data-action="close-sheets"]').forEach((el) => {
+        el.onclick = () => { state.downloadSheetSlot = null; state.chapterPickerSlot = null; renderAll(); };
+      });
+      container.querySelectorAll('[data-action="download-chapter-audio"]').forEach((el) => {
+        el.onclick = () => startChapterDownload(state.activeStep);
+      });
+      container.querySelectorAll('[data-action="delete-chapter-audio"]').forEach((el) => {
+        el.onclick = () => {
+          state.downloadedChapters.delete(state.activeStep);
+          state.downloadSheetSlot = null;
+          showToast(`Deleted offline audio for ${CHAPTERS[state.activeStep].title}.`);
+        };
+      });
+      container.querySelectorAll('[data-action="download-book-audio"]').forEach((el) => {
+        el.onclick = () => startChapterDownload(state.activeStep);
+      });
+      container.querySelectorAll('[data-action="cancel-download"]').forEach((el) => {
+        el.onclick = () => cancelDownload();
+      });
+      container.querySelectorAll('[data-action="prev-ch"]').forEach((el) => {
+        el.onclick = () => {
+          state.activeStep = (state.activeStep + CHAPTERS.length - 1) % CHAPTERS.length;
+          state.expanded = false;
+          state.positionSec = 0;
+          renderAll();
+        };
+      });
+      container.querySelectorAll('[data-action="next-ch"], [data-action="next-step"]').forEach((el) => {
+        el.onclick = () => {
+          state.activeStep = (state.activeStep + 1) % CHAPTERS.length;
+          state.expanded = false;
           state.positionSec = 0;
           renderAll();
         };
@@ -1402,16 +1721,35 @@
           renderAll();
         };
       });
-      container.querySelectorAll('[data-action="next-step"]').forEach((el) => {
+      container.querySelectorAll('[data-action="resume-follow"]').forEach((el) => {
         el.onclick = () => {
-          state.activeStep = (state.activeStep + 1) % STEPS.length;
-          state.expanded = false;
-          state.scrubSec = null;
-          state.positionSec = 0;
+          state.followSuspended[slot] = false;
+          const scroller = container.querySelector('[data-role="reader-scroll"]');
+          const activeVerseNum = activeVerseForTime(state.positionSec, CHAPTERS[state.activeStep]);
+          const targetRow = activeVerseNum ? container.querySelector(`[data-verse-row="${activeVerseNum}"]`) : null;
           renderAll();
+          if (scroller && targetRow) {
+            const freshScroller = document.querySelector(`#screen-${slot} [data-role="reader-scroll"]`);
+            const freshRow = document.querySelector(`#screen-${slot} [data-verse-row="${activeVerseNum}"]`);
+            if (freshScroller && freshRow) {
+              freshScroller.scrollTo({ top: Math.max(0, freshRow.offsetTop - 40), behavior: 'smooth' });
+            }
+          }
         };
       });
 
+      // Manual scroll on Reader triggers Follow Audio pill (mirrors ReaderScreen._suspendAudioFollow)
+      const scroller = container.querySelector('[data-role="reader-scroll"]');
+      if (scroller && isReaderVariant(container.dataset.variant)) {
+        scroller.addEventListener('wheel', () => {
+          if (state.status === 'playing' && state.timingsEnabled && !state.followSuspended[slot]) {
+            state.followSuspended[slot] = true;
+            renderAll();
+          }
+        }, { passive: true });
+      }
+
+      // Vertical rail drag scrubbing
       container.querySelectorAll('[data-rail]').forEach((rail) => {
         rail.onpointerdown = (e) => {
           e.preventDefault();
@@ -1475,7 +1813,20 @@
       document.getElementById('select-left').value = state.leftVariant;
       document.getElementById('select-right').value = state.rightVariant;
 
-      document.getElementById('btn-theme').textContent = state.dark ? 'App Theme: Dark' : 'App Theme: Light';
+      document.getElementById('btn-theme').textContent = state.dark ? 'Theme: Dark' : 'Theme: Light';
+      const btnLayout = document.getElementById('btn-layout');
+      btnLayout.textContent = state.versePerLine ? 'Text: Verse-per-Line' : 'Text: Paragraph';
+      btnLayout.classList.toggle('is-active', state.versePerLine);
+
+      const btnTimings = document.getElementById('btn-timings');
+      btnTimings.textContent = state.timingsEnabled ? 'Verse Sync: On' : 'Verse Sync: Off';
+      btnTimings.classList.toggle('is-active', state.timingsEnabled);
+
+      const anyFollow = state.followSuspended.left || state.followSuspended.right;
+      const btnFollow = document.getElementById('btn-follow-demo');
+      btnFollow.textContent = anyFollow ? 'Follow Pill: Visible' : 'Test Follow Pill';
+      btnFollow.classList.toggle('is-active', anyFollow);
+
       const btnGuides = document.getElementById('btn-guides');
       btnGuides.textContent = state.showGuides ? 'Pixel Guides: On' : 'Pixel Guides: Off';
       btnGuides.classList.toggle('is-active', state.showGuides);
@@ -1508,7 +1859,6 @@
       notifyParentHeight();
     }
 
-    // Live playback ticker (220ms matches _AudioMiniEqualizer cadence)
     setInterval(() => {
       if (state.status !== 'playing') return;
       state.eqFrameIdx = (state.eqFrameIdx + 1) % EQ_FRAMES.length;
@@ -1534,17 +1884,11 @@
     });
 
     document.querySelectorAll('#narrow-option-switcher button').forEach((b) => {
-      b.onclick = () => {
-        state.leftVariant = b.dataset.opt;
-        renderAll();
-      };
+      b.onclick = () => { state.leftVariant = b.dataset.opt; renderAll(); };
     });
 
     document.querySelectorAll('#narrow-mode-switcher button').forEach((b) => {
-      b.onclick = () => {
-        state.narrowMode = b.dataset.nmode;
-        renderAll();
-      };
+      b.onclick = () => { state.narrowMode = b.dataset.nmode; renderAll(); };
     });
 
     document.querySelectorAll('#audio-state-switcher button').forEach((b) => {
@@ -1552,6 +1896,14 @@
     });
 
     document.getElementById('btn-theme').onclick = () => { state.dark = !state.dark; renderAll(); };
+    document.getElementById('btn-layout').onclick = () => { state.versePerLine = !state.versePerLine; renderAll(); };
+    document.getElementById('btn-timings').onclick = () => { state.timingsEnabled = !state.timingsEnabled; renderAll(); };
+    document.getElementById('btn-follow-demo').onclick = () => {
+      const next = !(state.followSuspended.left || state.followSuspended.right);
+      state.followSuspended = { left: next, right: next };
+      if (next && state.status !== 'playing') applyPreset('playing-collapsed');
+      renderAll();
+    };
     document.getElementById('btn-guides').onclick = () => { state.showGuides = !state.showGuides; renderAll(); };
 
     document.getElementById('btn-copy-link').onclick = (e) => {
@@ -1560,6 +1912,8 @@
       url.searchParams.set('right', state.rightVariant);
       url.searchParams.set('state', currentPresetKey());
       url.searchParams.set('theme', state.dark ? 'dark' : 'light');
+      url.searchParams.set('vpl', state.versePerLine ? '1' : '0');
+      url.searchParams.set('timings', state.timingsEnabled ? '1' : '0');
       url.searchParams.set('step', String(state.activeStep));
       url.searchParams.set('guides', state.showGuides ? '1' : '0');
       url.searchParams.set('w', String(state.phoneWidth));
