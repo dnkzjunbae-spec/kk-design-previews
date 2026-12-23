@@ -5,6 +5,7 @@ Standalone, shareable interactive UI previews for Kieli Kitap app reviews — st
 ## Live URLs (GitHub Pages)
 
 - **Preview Hub:** https://dnkzjunbae-spec.github.io/kk-design-previews/
+- **#290 Plan See Whole Chapter:** https://dnkzjunbae-spec.github.io/kk-design-previews/previews/290-plan-see-whole-chapter/
 - **#289 Plan Audio Fix:** https://dnkzjunbae-spec.github.io/kk-design-previews/previews/289-plan-audio-fix/
 - **#289 Embed Mode:** https://dnkzjunbae-spec.github.io/kk-design-previews/previews/289-plan-audio-fix/?embed=1
 

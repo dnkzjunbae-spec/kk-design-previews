@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kieli Kitap — Plans "See Whole Chapter" UI/UX Design Tool (#290)</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--background, #0f1416);
+      color: var(--foreground, #f1ede9);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      padding: 18px 16px 44px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    body.is-embed {
+      padding: 10px;
+      background: transparent;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-box {
+      background: var(--card, #182024);
+      border: 1px solid var(--border, #27343a);
+      border-radius: 18px;
+      padding: 16px 20px;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .badge-primary {
+      background: var(--primary, #4dd0e1);
+      color: var(--primary-foreground, #0b1c1f);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .meta-text {
+      font-size: 12px;
+      color: var(--muted-foreground, #9db0b8);
+      font-weight: 500;
+    }
+
+    .meta-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary, #4dd0e1);
+      text-decoration: none;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.25;
+      color: var(--foreground, #f1ede9);
+    }
+
+    .lede {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--muted-foreground, #9db0b8);
+      max-width: 920px;
+    }
+
+    .lede strong {
+      color: var(--foreground, #f1ede9);
+    }
+
+    .lede code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--background, #0f1416);
+      border: 1px solid var(--border, #27343a);
+      color: var(--foreground, #f1ede9);
+    }
+
+    .toolbar {
+      background: var(--card, #182024);
+      border: 1px solid var(--border, #27343a);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .state-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted-foreground, #9db0b8);
+    }
+
+    .ctrl-btn {
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border, #27343a);
+      background: var(--background, #0f1416);
+      color: var(--foreground, #f1ede9);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .ctrl-btn.is-active {
+      background: var(--primary, #4dd0e1);
+      color: var(--primary-foreground, #0b1c1f);
+      border-color: transparent;
+    }
+
+    .seg-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted-foreground, #9db0b8);
+      font-weight: 600;
+    }
+
+    .seg {
+      display: inline-flex;
+      flex-wrap: wrap;
+      border-radius: 9px;
+      border: 1px solid var(--border, #27343a);
+      background: var(--background, #0f1416);
+      overflow: hidden;
+    }
+
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--foreground, #f1ede9);
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .seg button.is-active {
+      background: var(--primary, #4dd0e1);
+      color: var(--primary-foreground, #0b1c1f);
+    }
+
+    .variant-select {
+      background: var(--background, #0f1416);
+      color: var(--foreground, #f1ede9);
+      border: 1px solid var(--border, #27343a);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .narrow-tabs {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+      justify-items: center;
+    }
+
+    .preview-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .col-header {
+      width: 100%;
+      max-width: 450px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    .col-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 0;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .surface-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--secondary, rgba(77, 208, 225, 0.14));
+      color: var(--secondary-foreground, var(--foreground, #f1ede9));
+      flex-shrink: 0;
+    }
+
+    .rec-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      flex-shrink: 0;
+    }
+
+    .notes-card {
+      width: 100%;
+      max-width: 450px;
+      background: var(--card, #182024);
+      border: 1px solid var(--border, #27343a);
+      border-radius: 14px;
+      padding: 13px 15px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--muted-foreground, #9db0b8);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .notes-card .heading {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--foreground, #f1ede9);
+    }
+
+    .notes-card strong { color: var(--foreground, #f1ede9); }
+
+    .notes-card code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: var(--background, #0f1416);
+      border: 1px solid var(--border, #27343a);
+      color: var(--foreground, #f1ede9);
+    }
+
+    @media (max-width: 980px) {
+      .compare-grid { grid-template-columns: 1fr; }
+      .narrow-tabs { display: flex; }
+      .desktop-compare-row { display: none !important; }
+      .compare-grid[data-narrow-mode="single"] .col-right { display: none; }
+    }
+
+    /* Simulated Kieli Kitap Flutter App palette tokens scoped ONLY to .phone-screen */
+    .phone-screen.app-dark {
+      --app-surface: #1D1B1A;
+      --app-card: #2D2827;
+      --app-border: #443E3C;
+      --app-primary: #4DD0E1;
+      --app-secondary: #80D8D6;
+      --app-gold: #FED65B;
+      --app-gold-bg: rgba(254, 214, 91, 0.12);
+      --app-gold-border: rgba(254, 214, 91, 0.55);
+      --app-text: #F1EDE9;
+      --app-text-sec: #CFD8DC;
+      --app-text-muted: rgba(241, 237, 233, 0.62);
+      --app-on-primary: #1D1B1A;
+      --app-day-badge-bg: rgba(77, 208, 225, 0.15);
+      --app-pill-bg: #1B3D40;
+      --app-pill-border: rgba(77, 208, 225, 0.35);
+      --app-verse-num: #80D8D6;
+      --app-nav-indicator: rgba(77, 208, 225, 0.22);
+      --app-nav-idle: #B0BEC5;
+      --app-shadow: rgba(0, 0, 0, 0.34);
+      --app-timeline-glow: rgba(77, 208, 225, 0.18);
+      --app-reader-hl: rgba(77, 208, 225, 0.14);
+    }
+
+    .phone-screen.app-light {
+      --app-surface: #F7FAFC;
+      --app-card: #FFFFFF;
+      --app-border: #DDE7EC;
+      --app-primary: #1B4F63;
+      --app-secondary: #2A6E88;
+      --app-gold: #B78900;
+      --app-gold-bg: rgba(254, 214, 91, 0.22);
+      --app-gold-border: rgba(183, 137, 0, 0.50);
+      --app-text: #12303A;
+      --app-text-sec: #5C7480;
+      --app-text-muted: rgba(18, 48, 58, 0.58);
+      --app-on-primary: #FFFFFF;
+      --app-day-badge-bg: rgba(27, 79, 99, 0.08);
+      --app-pill-bg: #E7F2F7;
+      --app-pill-border: rgba(27, 79, 99, 0.22);
+      --app-verse-num: #2A6E88;
+      --app-nav-indicator: #E7F2F7;
+      --app-nav-idle: #6E8794;
+      --app-shadow: rgba(18, 48, 58, 0.08);
+      --app-timeline-glow: rgba(27, 79, 99, 0.18);
+      --app-reader-hl: rgba(27, 79, 99, 0.10);
+    }
+
+    .phone-shell {
+      border-radius: 36px;
+      padding: 10px;
+      background: #141312;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+      max-width: 100%;
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .phone-screen {
+      border-radius: 26px;
+      overflow: hidden;
+      background: var(--app-surface);
+      color: var(--app-text);
+      height: 760px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      user-select: none;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .app-serif {
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .timeline-rail {
+      position: absolute;
+      left: 10px;
+      top: 14px;
+      bottom: 14px;
+      width: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 20;
+    }
+
+    .timeline-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .timeline-bubble {
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 150ms ease;
+    }
+    .timeline-bubble:hover { transform: scale(1.06); }
+
+    .timeline-connector { width: 3px; height: 10px; }
+
+    .verse-row {
+      position: relative;
+      padding: 6px 0;
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--app-text);
+      transition: background 200ms ease, opacity 200ms ease;
+    }
+
+    .verse-row.is-plan-anchor {
+      background: var(--app-gold-bg);
+      border-left: 3px solid var(--app-gold-border);
+      border-radius: 0 10px 10px 0;
+      padding: 8px 10px;
+      margin: 4px 0 4px -10px;
+    }
+
+    .verse-row.is-reader-anchor {
+      background: var(--app-reader-hl);
+      border-left: 3px solid var(--app-primary);
+      border-radius: 0 10px 10px 0;
+      padding: 8px 10px;
+      margin: 4px 0 4px -10px;
+    }
+
+    .verse-row.is-context-dim {
+      opacity: 0.84;
+    }
+
+    .excerpt-cta-card {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--app-card);
+      border: 1px solid var(--app-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      color: var(--app-text);
+      box-shadow: 0 2px 8px var(--app-shadow);
+      transition: transform 120ms ease, border-color 140ms ease;
+    }
+
+    .excerpt-cta-card:hover {
+      border-color: var(--app-primary);
+      transform: translateY(-1px);
+    }
+
+    .inline-expand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--app-pill-border);
+      background: var(--app-pill-bg);
+      color: var(--app-primary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms ease, opacity 140ms ease;
+    }
+    .inline-expand-btn:hover { transform: translateY(-1px); }
+
+    .context-strip-btn {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1px dashed var(--app-border);
+      background: transparent;
+      color: var(--app-primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      margin: 6px 0;
+    }
+    .context-strip-btn:hover {
+      background: var(--app-day-badge-bg);
+      border-color: var(--app-primary);
+    }
+
+    .under-title-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--app-day-badge-bg);
+      border: 1px solid var(--app-pill-border);
+      color: var(--app-primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .under-title-chip:hover { opacity: 0.9; }
+
+    .reader-banner {
+      margin: 4px 16px 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--app-day-badge-bg);
+      border: 1px solid var(--app-pill-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--app-primary);
+      font-weight: 600;
+    }
+
+    .snackbar {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 82px;
+      z-index: 45;
+      background: #1b4f63;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .matrix-table th, .matrix-table td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border, #27343a);
+      vertical-align: top;
+    }
+    .matrix-table th {
+      font-size: 12px;
+      color: var(--muted-foreground, #9db0b8);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header id="standalone-header" class="panel-box">
+      <div class="eyebrow-row">
+        <a class="meta-link" href="../../">← All Previews</a>
+        <span class="meta-text">·</span>
+        <a class="badge-primary" href="https://trello.com/c/rCYekqxL/290-plans-add-a-see-while-chapter-button" target="_blank" rel="noopener">Trello #290</a>
+        <span class="meta-text">Plans: "Add a see whole chapter button"</span>
+        <span class="meta-text">·</span>
+        <span class="meta-text"><code>PlanDayScreen</code> + <code>PlanReaderScreen</code> + <code>/read-whole</code></span>
+      </div>
+      <h1>Kieli Kitap — Reading Plans "See Whole Chapter" UI/UX Design Tool</h1>
+      <p class="lede">
+        When <strong>PR #116</strong> moved scripture steps into inline <code>PlanDayScreen</code>, standalone <code>PlanReaderScreen</code>'s AppBar button (<code>Icons.auto_stories</code> → <code>/read-whole/...</code>) disappeared. Then <strong>Жаныңдамын</strong> launched with <strong>1,431/1,431 single/short-verse excerpts</strong> (like <code>Римдіктерге хат 12:2</code>). Tap any button inside either phone below to test opening the full chapter and returning to the plan.
+      </p>
+    </header>
+
+    <!-- Interactive Controls Toolbar -->
+    <div class="toolbar">
+      <!-- Narrow-screen selector -->
+      <div class="narrow-tabs">
+        <div class="toolbar-group">
+          <span class="state-label">Option:</span>
+          <div class="seg" id="narrow-option-switcher">
+            <button type="button" data-opt="current-dev">Current (dev)</button>
+            <button type="button" data-opt="option-b">B · Inline Expand ★</button>
+            <button type="button" data-opt="option-a">A · Bottom CTA</button>
+            <button type="button" data-opt="option-d">D · Under-Title Pill</button>
+            <button type="button" data-opt="option-c">C · AppBar Icon</button>
+          </div>
+        </div>
+        <div class="toolbar-group">
+          <span class="state-label">View:</span>
+          <div class="seg" id="narrow-mode-switcher">
+            <button type="button" data-nmode="single" class="is-active">Focused Single</button>
+            <button type="button" data-nmode="stack">Compare 2 Stacked</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop quick compare pairs -->
+      <div class="toolbar-row desktop-compare-row">
+        <div class="toolbar-group">
+          <span class="state-label">Quick Compare:</span>
+          <div class="seg" id="pair-switcher">
+            <button type="button" data-pair="option-b,current-dev">Option B ★ vs Current (dev)</button>
+            <button type="button" data-pair="option-b,option-a">Option B ★ vs Option A (Bottom CTA)</button>
+            <button type="button" data-pair="option-b,option-d">Option B ★ vs Option D (Under-Title)</button>
+            <button type="button" data-pair="option-b,option-c">Option B ★ vs Option C (AppBar Icon)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plan Passage Scenarios -->
+      <div class="toolbar-row">
+        <div class="toolbar-group">
+          <span class="state-label">Plan Scenario:</span>
+          <div class="seg" id="scenario-switcher">
+            <button type="button" data-scenario="janyndamyn">1-Verse Excerpt (Жаныңдамын · Rom 12:2)</button>
+            <button type="button" data-scenario="partial-range">Mid-Chapter Range (Gen 1:24–31)</button>
+            <button type="button" data-scenario="full-chapter">Full Chapter + Audio (Isa 2)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Theme, Language, Visibility Rule, Width -->
+      <div class="toolbar-row">
+        <div class="toolbar-group">
+          <div class="seg-wrap">
+            <span>Lang:</span>
+            <div class="seg" id="lang-switcher">
+              <button type="button" data-lang="kk">Қазақша</button>
+              <button type="button" data-lang="ru">Русский</button>
+              <button type="button" data-lang="en">English</button>
+            </div>
+          </div>
+          <button id="btn-theme" type="button" class="ctrl-btn">App Theme: Dark</button>
+          <button id="btn-fullch-rule" type="button" class="ctrl-btn">Full Chapter: Hide Button</button>
+          <button id="btn-reset-views" type="button" class="ctrl-btn">Reset Phone Views</button>
+          <button id="btn-copy-link" type="button" class="ctrl-btn">Copy Share Link</button>
+        </div>
+
+        <div class="toolbar-group">
+          <div class="seg-wrap">
+            <span>Width:</span>
+            <div class="seg" id="width-switcher">
+              <button type="button" data-width="360">360px</button>
+              <button type="button" data-width="390">390px</button>
+              <button type="button" data-width="430">430px</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side-by-Side Comparison Viewport -->
+    <section id="compare-grid" class="compare-grid" data-narrow-mode="single">
+      <div class="preview-col col-left">
+        <div class="col-header">
+          <div class="col-title" id="title-left"></div>
+          <select id="select-left" class="variant-select" aria-label="Left preview"></select>
+        </div>
+        <div id="shell-left" class="phone-shell" style="width: 410px;">
+          <div id="screen-left" class="phone-screen app-dark"></div>
+        </div>
+        <div id="notes-left" class="notes-card"></div>
+      </div>
+
+      <div class="preview-col col-right">
+        <div class="col-header">
+          <div class="col-title" id="title-right"></div>
+          <select id="select-right" class="variant-select" aria-label="Right preview"></select>
+        </div>
+        <div id="shell-right" class="phone-shell" style="width: 410px;">
+          <div id="screen-right" class="phone-screen app-dark"></div>
+        </div>
+        <div id="notes-right" class="notes-card"></div>
+      </div>
+    </section>
+
+    <!-- Engineering & Decision Summary Matrix -->
+    <section class="panel-box">
+      <div class="eyebrow-row" style="margin-bottom:10px;">
+        <span class="badge-primary">Decision Matrix</span>
+        <span class="meta-text">Key trade-offs &amp; hidden `/read-whole` engineering catches</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th>Interaction</th>
+              <th>Discoverability</th>
+              <th>360px AppBar Safety</th>
+              <th>Best For</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Option A</strong><br/><span class="meta-text">End-of-Excerpt Card → <code>/read-whole</code></span></td>
+              <td>Opens full <code>ReaderScreen</code> scrolled &amp; anchored to excerpt; <code>&lt; Back</code> pops straight to plan step.</td>
+              <td><strong>High</strong> — localized label (<code>l10n.readWholeChapter</code>) right where reader finishes the excerpt.</td>
+              <td><strong>Zero crowding</strong> — keeps AppBar clean for Title + Day pill + Audio pill.</td>
+              <td>Janyndamyn (1–3 verse excerpts) + full Reader powers (audio, translations, chapter swipe).</td>
+            </tr>
+            <tr>
+              <td><strong>Option B ★ (Chosen)</strong><br/><span class="meta-text">Expand In-Place inside <code>PlanDayScreen</code></span></td>
+              <td>Reveals verses before &amp; after right inside the plan; assigned verses stay gold-accented. Optional "Open in Reader".</td>
+              <td><strong>Very High</strong> — explicit <code>↑ Earlier verses</code> / <code>↓ Rest of chapter</code> context cues.</td>
+              <td><strong>Zero crowding</strong> — keeps user inside the plan completion flow with zero screen jumps.</td>
+              <td>Readers who just want surrounding context (v. 1 &amp; v. 3–8) without losing the <em>Completed • Next</em> bar.</td>
+            </tr>
+            <tr>
+              <td><strong>Option D</strong><br/><span class="meta-text">Under-Title Pill → <code>/read-whole</code></span></td>
+              <td>Compact tonal pill directly under the serif passage heading opens <code>/read-whole</code>.</td>
+              <td><strong>High</strong> — immediately visible above the fold even on 25-verse partial passages (<code>Gen 1:1–25</code>).</td>
+              <td><strong>Zero crowding</strong> — stays inside content column, clears left timeline.</td>
+              <td>Long partial-chapter excerpts where readers want context <em>before</em> scrolling to the bottom.</td>
+            </tr>
+            <tr>
+              <td><strong>Option C</strong><br/><span class="meta-text">Top AppBar Icon (Legacy Restore)</span></td>
+              <td>Restores <code>Icons.auto_stories</code> icon button from old standalone <code>PlanReaderScreen:827</code>.</td>
+              <td><strong>Low</strong> — unlabeled book icon is easily overlooked or confused with Reader mode.</td>
+              <td><strong>Tight at 360px</strong> — squeezes plan title + <code>1/366 күн</code> badge (+ Audio if shown on full chapters).</td>
+              <td>Minimal diff (~15 lines) if matching legacy standalone behavior is the only goal.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('embed') === '1') {
+      document.body.classList.add('is-embed');
+      document.getElementById('standalone-header').style.display = 'none';
+    }
+
+    const L10N = {
+      kk: {
+        readWholeChapter: 'Тарауды толық оқу',
+        showExcerptOnly: 'Тек жоспар аятын көрсету',
+        openInReader: 'Библия оқырманында ашу',
+        earlierVerses: (n) => `Алдыңғы аяттар (1–${n})`,
+        laterVerses: (from, to) => `Келесі аяттар (${from}–${to})`,
+        excerptSubtitle: (ch, range) => `${ch}-тараудан үзінді · толық мәтінді оқу`,
+        chapterRangeMeta: (ch, total) => `${ch}-тарау · барлығы ${total} аят`,
+        planPassageBadge: 'Жоспар аяты',
+        backToPlanBanner: (plan, ref) => `Жоспардан ашылды: ${plan} (${ref})`,
+        backToPlanBtn: 'Жоспарға қайту',
+        completedNext: 'Аяқталды • Келесі',
+        finishDay: 'Күнді аяқтау',
+        thoughtTitle: 'Ой толғау · 1 қаңтар',
+        thoughtBody: 'Шын жүректен Маған кел, үйреніп, өзгеруге дайын бол. Сен Менің қасымда бірге жүретін болсаң, өмірің үнемі жаңарып отырады. Киелі кітаптың бірнеше аяттарын оқып шығып, Киелі Рухымнан олардың мағынасын ашуын өтін.',
+        noContextHint: 'Қазіргі нұсқада (dev) толық тарауға өту батырмасы жоқ.',
+        readTabProtected: 'Оқу бетіндегі орныңыз сақталды (lastPosition өзгермейді).'
+      },
+      ru: {
+        readWholeChapter: 'Читать главу целиком',
+        showExcerptOnly: 'Показать только отрывок плана',
+        openInReader: 'Открыть в читалке Библии',
+        earlierVerses: (n) => `Предыдущие стихи (1–${n})`,
+        laterVerses: (from, to) => `Продолжение главы (${from}–${to})`,
+        excerptSubtitle: (ch, range) => `Отрывок из гл. ${ch} · открыть контекст`,
+        chapterRangeMeta: (ch, total) => `Глава ${ch} · всего ${total} стих.`,
+        planPassageBadge: 'Отрывок плана',
+        backToPlanBanner: (plan, ref) => `Открыто из плана: ${plan} (${ref})`,
+        backToPlanBtn: 'Вернуться в план',
+        completedNext: 'Готово • Далее',
+        finishDay: 'Завершить день',
+        thoughtTitle: 'Размышление · 1 января',
+        thoughtBody: 'Приходи ко Мне с открытым сердцем, готовым учиться и меняться. Прочитай несколько стихов Писания и попроси Духа Святого открыть их смысл в контексте.',
+        noContextHint: 'В текущей версии (dev) нет кнопки перехода ко всей главе.',
+        readTabProtected: 'Позиция на вкладке «Чтение» сохранена (lastPosition не перезаписан).'
+      },
+      en: {
+        readWholeChapter: 'Read whole chapter',
+        showExcerptOnly: 'Show plan excerpt only',
+        openInReader: 'Open in Bible Reader',
+        earlierVerses: (n) => `Show earlier verses (1–${n})`,
+        laterVerses: (from, to) => `Show rest of chapter (${from}–${to})`,
+        excerptSubtitle: (ch, range) => `Excerpt from chapter ${ch} · see full context`,
+        chapterRangeMeta: (ch, total) => `Chapter ${ch} · ${total} verses total`,
+        planPassageBadge: 'Plan passage',
+        backToPlanBanner: (plan, ref) => `From plan: ${plan} (${ref})`,
+        backToPlanBtn: 'Back to Plan',
+        completedNext: 'Completed • Next',
+        finishDay: 'Finish Day',
+        thoughtTitle: 'Devotional · Jan 1',
+        thoughtBody: 'Come to Me with an open heart, ready to learn and be transformed. Read the scripture verses for today and ask the Spirit to illuminate their meaning in context.',
+        noContextHint: 'On current dev, there is no button to view the full chapter.',
+        readTabProtected: 'Your Read tab position is preserved (lastPosition untouched).'
+      }
+    };
+
+    const SCENARIOS = {
+      janyndamyn: {
+        id: 'janyndamyn',
+        isPartial: true,
+        hasAudioOnStep: false,
+        hasAudioInReader: true,
+        chapterNum: 12,
+        totalVersesInChapter: 21,
+        excerptRange: [2, 2],
+        stepsCount: 3,
+        defaultStep: 1,
+        planTitle: { kk: 'Жаныңдамын', ru: 'Рядом с Тобой', en: 'Near to You (Janyndamyn)' },
+        dayBadge: { kk: '1/366 күн', ru: 'День 1 из 366', en: 'Day 1 of 366' },
+        passageTitle: { kk: 'Римдіктерге хат 12:2', ru: 'Римлянам 12:2', en: 'Romans 12:2' },
+        chapterTitle: { kk: 'Римдіктерге хат 12', ru: 'Римлянам 12', en: 'Romans 12' },
+        heading: {
+          kk: 'Өмірлеріңді Құдайға бағыштаңдар',
+          ru: 'Жизнь, угодная Всевышнему',
+          en: 'Living Sacrifices'
+        },
+        verses: {
+          kk: [
+            { num: 1, text: 'Сонымен, бауырластарым, бізге осындай мол мейірімін төккені үшін өздеріңді Құдай жолына арнауға шақырамын. Өмірлерің Құдайға ұнамды, толықтай бағышталған, тірі құрбандықтай болсын: Оған лайықты рухани қызмет көрсетулерің осы болады.' },
+            { num: 2, text: 'Бұл күнәкар дүниенің өмір сүру салтын үлгі етпеңдер, қайта, ой-тілектерің Құдайдың жаңартуымен түбегейлі өзгерсін! Осылай сендер Оның еркін — ненің игілікті, ұнамды және кемелді екенін ажырата білетін боласыңдар.' },
+            { num: 3, text: 'Иеміз маған берген рақымға сүйене отырып, әрбіреуіңе айтамын: өздерің туралы тиістісінен артық ойламаңдар! Қайта, Құдайдан сенім арқылы әрқайсыңның үлестеріңе қандай рухани дарындар тигенін ойлай отырып, өздеріңді саналы түрде бағалаңдар.' },
+            { num: 4, text: 'Денеміздің мүшелерінің көп, әрі олардың атқаратын қызметтерінің әр түрлі екеніндей,' },
+            { num: 5, text: 'біз бәріміз де көптігімізге қарамастан Мәсіхтің рухани денесіміз, осылай өзара байланысқан мүшелеріміз.' },
+            { num: 6, text: 'Құдайдың рақымымен әрқайсымыз ерекше рухани дарындарды қабыл алдық: сенің пайғамбарлық сөз сөйлеу дарының болса, хабардың Құдайдан келгендігіне деген сеніміңе сай оны жеткіз.' }
+          ],
+          ru: [
+            { num: 1, text: 'Поэтому я умоляю вас, братья, ради милости Всевышнего, принесите ваши тела в живую жертву, святую и угодную Всевышнему. Это и есть разумное служение Ему.' },
+            { num: 2, text: 'Не приспосабливайтесь к образу жизни этого грешного мира, но преображайтесь, обновляя ваш разум, чтобы вы сами могли постигать волю Всевышнего, благую, угодную и совершенную.' },
+            { num: 3, text: 'Как посланник Масиха, я говорю каждому из вас: не воображайте о себе слишком много, судите о себе здраво, по мере той веры, которую Всевышний дал каждому.' },
+            { num: 4, text: 'Как у человека одно тело и в нём много членов, но у этих членов разное назначение,' },
+            { num: 5, text: 'так и все мы в единении с Масихом составляем одно тело, и все мы принадлежим друг другу.' },
+            { num: 6, text: 'И так как у нас есть различные дары, которые мы получили по благодати Всевышнего, то если у кого-то есть дар пророчества, пусть пророчествует в согласии с истинной верой;' }
+          ],
+          en: [
+            { num: 1, text: 'Therefore I urge you, brothers, on account of God’s mercy, to offer your bodies as living sacrifices, holy and pleasing to God, which is your spiritual service of worship.' },
+            { num: 2, text: 'Do not be conformed to this world, but be transformed by the renewing of your mind. Then you will be able to test and approve what is the good, pleasing, and perfect will of God.' },
+            { num: 3, text: 'For by the grace given me I say to every one of you: Do not think of yourself more highly than you ought, but think of yourself with sober judgment, according to the measure of faith God has given you.' },
+            { num: 4, text: 'Just as each of us has one body with many members, and not all members have the same function,' },
+            { num: 5, text: 'so in Christ we who are many are one body, and each member belongs to one another.' },
+            { num: 6, text: 'We have different gifts according to the grace given us. If one’s gift is prophecy, let him use it in proportion to his faith;' }
+          ]
+        }
+      },
+      'partial-range': {
+        id: 'partial-range',
+        isPartial: true,
+        hasAudioOnStep: false,
+        hasAudioInReader: true,
+        chapterNum: 1,
+        totalVersesInChapter: 31,
+        excerptRange: [26, 31],
+        stepsCount: 3,
+        defaultStep: 1,
+        planTitle: { kk: 'Құдай бізді сүйе ме?', ru: 'Любит ли нас Бог?', en: 'Does God Love Us?' },
+        dayBadge: { kk: '2/14 күн', ru: 'День 2 из 14', en: 'Day 2 of 14' },
+        passageTitle: { kk: 'Жаратылыстың Бастауы 1:26–31', ru: 'Бытие 1:26–31', en: 'Genesis 1:26–31' },
+        chapterTitle: { kk: 'Жаратылыстың Бастауы 1', ru: 'Бытие 1', en: 'Genesis 1' },
+        heading: {
+          kk: 'Әлемнің жаратылуы',
+          ru: 'Сотворение мира',
+          en: 'The Creation'
+        },
+        verses: {
+          kk: [
+            { num: 1, text: 'Әуел баста Құдай аспан мен жерді жаратты.' },
+            { num: 2, text: 'Жер ретсіз, тіршіліксіз бос жатты; суға толы тұңғиықтың үстін қара түнек жауып тұрды. Ал Құдайдың Рухы су бетінде қалықтап ұшып жүрді.' },
+            { num: 24, text: 'Содан кейін Құдай: «Жер әр қилы тіршілік иелерін: малдар, бауырымен жорғалаушылар және аңдарды түр-түрімен шығарсын!» — деп бұйырды. Солай болды да.' },
+            { num: 25, text: 'Құдай әр қилы аңдар мен малдарды және бауырымен жорғалаушыларды түр-түрімен жаратты. Ол жасағандарына қарап, жақсы екенін көрді.' },
+            { num: 26, text: 'Құдай енді: «Біз (рухани жағынан) Өзімізге ұқсас әрі бейнелес етіп адамды жаратайық. Адамдар теңіздегі балықтар мен аспандағы құстарға, малдар мен аңдарға, бүкіл жер бетіне және онда жорғалап жүрген барлық жануарларға билік жүргізсін», — деді.' },
+            { num: 27, text: 'Осылайша Құдай адамды (рухани жағынан) Өзіне ұқсас әрі бейнелес етіп, бірін еркек, бірін әйел қылып жаратты.' },
+            { num: 28, text: 'Құдай оларға оң батасын беріп: «Өсіп-өніп көбейіңдер! Ұрпақтарың жайылып, жер бетін толтырыңдар! Оны өздеріңе бағындырып, теңіздегі балықтарға, аспандағы құстарға және жер бетіндегі барлық жануарларға билік жүргізіңдер!» — деді.' },
+            { num: 31, text: 'Құдай Өзінің жаратқандарының бәріне қарап, өте жақсы екенін көрді. Тағы да кеш түсіп, таң атты; бұл алтыншы күн еді.' }
+          ],
+          ru: [
+            { num: 1, text: 'В начале Всевышний сотворил небо и землю.' },
+            { num: 2, text: 'Земля была безформенна и пуста, тьма была над бездной, и Дух Всевышнего парил над водами.' },
+            { num: 24, text: 'И сказал Всевышний: «Да произведёт земля разные виды живности: скот, пресмыкающихся и диких зверей». И стало так.' },
+            { num: 25, text: 'Всевышний создал разные виды диких зверей и скота и все виды пресмыкающихся. И увидел Он, что это хорошо.' },
+            { num: 26, text: 'Потом Всевышний сказал: «Создадим человека — Наш образ и Наше подобие (в духовном плане), — пусть он царствует над рыбами морскими и птицами небесными, над скотом, над всей землёй и над всеми пресмыкающимися».' },
+            { num: 27, text: 'Так Всевышний создал человека, по образу Своему, по образу Всевышнего сотворил его, создал их как мужчину и женщину.' },
+            { num: 28, text: 'Всевышний благословил их и сказал: «Плодитесь и размножайтесь; наполняйте землю и владейте ею. Царствуйте над рыбами морскими, и птицами небесными, и над всеми пресмыкающимися».' },
+            { num: 31, text: 'Всевышний посмотрел на всё, что Он создал, и всё было очень хорошо. И был вечер, и было утро — день шестой.' }
+          ],
+          en: [
+            { num: 1, text: 'In the beginning God created the heavens and the earth.' },
+            { num: 2, text: 'Now the earth was formless and void, and darkness was over the surface of the deep. And the Spirit of God was hovering over the surface of the waters.' },
+            { num: 24, text: 'And God said, “Let the earth bring forth living creatures according to their kinds: livestock, land crawlers, and beasts of the earth according to their kinds.” And it was so.' },
+            { num: 25, text: 'God made the beasts of the earth according to their kinds, the livestock according to their kinds, and everything that crawls upon the earth according to its kind. And God saw that it was good.' },
+            { num: 26, text: 'Then God said, “Let Us make man in Our image, after Our likeness, to rule over the fish of the sea and the birds of the air, over the livestock, and over all the earth itself and every creature that crawls upon it.”' },
+            { num: 27, text: 'So God created man in His own image; in the image of God He created him; male and female He created them.' },
+            { num: 28, text: 'God blessed them and said to them, “Be fruitful and multiply, and fill the earth and subdue it; rule over the fish of the sea and the birds of the air and every creature that crawls upon the earth.”' },
+            { num: 31, text: 'And God looked upon all that He had made, and indeed, it was very good. And there was evening, and there was morning—the sixth day.' }
+          ]
+        }
+      },
+      'full-chapter': {
+        id: 'full-chapter',
+        isPartial: false,
+        hasAudioOnStep: true,
+        hasAudioInReader: true,
+        chapterNum: 2,
+        totalVersesInChapter: 22,
+        excerptRange: [1, 999],
+        stepsCount: 4,
+        defaultStep: 1,
+        planTitle: { kk: 'Бір жылдық хронологиялық жоспар', ru: 'Библия за год (хронологический)', en: 'Bible in a Year (Chronological)' },
+        dayBadge: { kk: '190/365 күн', ru: 'День 190 из 365', en: 'Day 190 of 365' },
+        passageTitle: { kk: 'Ишая 2', ru: 'Исаия 2', en: 'Isaiah 2' },
+        chapterTitle: { kk: 'Ишая 2', ru: 'Исаия 2', en: 'Isaiah 2' },
+        heading: {
+          kk: 'Құдайға мойынсұнған халықтардың Сионда татуласуы',
+          ru: 'Гора дома Господня',
+          en: 'The Mountain of the House of the LORD'
+        },
+        verses: {
+          kk: [
+            { num: 1, text: 'Құдайдың Яһуда елі мен Иерусалим қаласы туралы Амос ұлы Ишаяға аян арқылы білдірген хабары:' },
+            { num: 2, text: 'Кейінгі заманда Жаратқан Иенің Киелі үйі тұрған Сион тауы бастысы болады бар тау-төбелердің, бәрінен де оның атақ-даңқы әлдеқайда жоғары болып қалады.' },
+            { num: 3, text: 'Көптеген халықтар келіп: «Жүріңдер, Жаратқан Иенің тауына, Жақыптың Құдайының үйіне көтерілейік! Ол бізге Өз жолдарын үйретсін, біз Оның соқпақтарымен жүрейік!» — дейді.' },
+            { num: 4, text: 'Ол халықтар арасында төрелік етіп, көптеген елдердің дауын шешеді. Олар семсерлерінен соқаның тісін, найзаларынан орақ соғады.' }
+          ],
+          ru: [
+            { num: 1, text: 'Слово, которое было в видении Исаии, сыну Амоса, о Иудее и Иерусалиме:' },
+            { num: 2, text: 'И будет в последние дни: гора дома Господня будет поставлена во главу гор и возвысится над холмами, и потекут к ней все народы.' },
+            { num: 3, text: 'И пойдут многие народы и скажут: «Придите, взойдем на гору Господню, в дом Бога Иакова, и научит Он нас путям Своим».' },
+            { num: 4, text: 'И будет Он судить народы, и перекуют мечи свои на орала, и копья свои — на серпы.' }
+          ],
+          en: [
+            { num: 1, text: 'This is the message that was revealed to Isaiah son of Amoz concerning Judah and Jerusalem:' },
+            { num: 2, text: 'In the last days the mountain of the house of the LORD will be established as the chief of the mountains; it will be raised above the hills, and all nations will stream to it.' },
+            { num: 3, text: 'And many peoples will come and say: “Come, let us go up to the mountain of the LORD, to the house of the God of Jacob. He will teach us His ways so that we may walk in His paths.”' },
+            { num: 4, text: 'Then He will judge between the nations and arbitrate for many peoples. They will beat their swords into plowshares and their spears into pruning hooks.' }
+          ]
+        }
+      }
+    };
+
+    const VARIANTS = {
+      'option-a': {
+        surface: 'Reading Plan',
+        label: 'Option A · End-of-Excerpt Card → /read-whole',
+        short: 'Option A · Bottom CTA',
+        dot: '#38bdf8',
+        recommended: false,
+        summary: 'Places a clear, localized "Read whole chapter" card right below the sliced excerpt in PlanReaderScreen. Tapping pushes /read-whole scrolled & highlighted to the excerpt, with safe Back return to the plan.',
+        bullets: [
+          '<strong>Natural reading moment:</strong> Appears right where the eye lands after reading <code>Romans 12:2</code> — zero AppBar clutter at 360px.',
+          '<strong>Unlocks full Reader:</strong> Tapping gives surrounding verses, chapter audio (<code>🔊</code>), translation switching, and chapter swipe — without overwriting the Read tab’s <code>lastPosition</code>.',
+          '<strong>Smart hiding:</strong> Hidden automatically on full-chapter steps (like <code>Isaiah 2</code>) so it never competes with audio or adds noise.'
+        ]
+      },
+      'option-b': {
+        surface: 'Reading Plan',
+        label: 'Option B · Expand Full Chapter In-Place',
+        short: 'Option B · Inline Expand ★',
+        dot: '#10b981',
+        recommended: true,
+        summary: 'Expands surrounding verses directly inside PlanDayScreen without leaving the plan flow. Assigned plan verses stay softly gold-accented so you keep your anchor and the bottom "Completed • Next" button.',
+        bullets: [
+          '<strong>Zero screen jump:</strong> Tap <code>↑ Earlier verses</code> or <code>Read whole chapter</code> to reveal verses 1 and 3–21 right inside the step; tap again to collapse back.',
+          '<strong>Clear plan anchor:</strong> Heritage-gold left border keeps the assigned excerpt visually distinct from the expanded context.',
+          '<strong>Optional escape hatch:</strong> Subtle <code>Open in Bible Reader ↗</code> link at the bottom if the user also wants chapter audio or cross-chapter navigation.'
+        ]
+      },
+      'option-d': {
+        surface: 'Reading Plan',
+        label: 'Option D · Under-Title Excerpt Pill → /read-whole',
+        short: 'Option D · Under-Title Pill',
+        dot: '#a855f7',
+        recommended: false,
+        summary: 'Places a compact tonal pill directly beneath the serif passage heading ("Romans 12:2") so it is immediately reachable above the fold — even on 25-verse partial passages — without crowding the top AppBar.',
+        bullets: [
+          '<strong>Immediately visible on long excerpts:</strong> On <code>Genesis 1:26–31</code> or <code>1:1–25</code>, you do not have to scroll down to jump into the whole chapter.',
+          '<strong>Clean AppBar:</strong> Leaves the top bar exclusively for back navigation, plan title, day pill, and audio trigger.'
+        ]
+      },
+      'option-c': {
+        surface: 'Reading Plan',
+        label: 'Option C · Top AppBar Icon (Legacy Restore)',
+        short: 'Option C · AppBar Icon',
+        dot: '#f59e0b',
+        recommended: false,
+        summary: 'Restores the pre-PR #116 Icons.auto_stories icon button from standalone PlanReaderScreen:827 into PlanDayScreen’s AppScreenBar.actions.',
+        bullets: [
+          '<strong>Lowest code diff:</strong> ~15 lines in <code>PlanDayScreen</code>, always anchored in the top-right corner.',
+          '<strong>Two UX trade-offs:</strong> Unlabeled book icon has low discoverability, and at <code>360px</code> squeezes long Kazakh titles + <code>1/366 күн</code> pill (+ Audio button if shown on full chapters).'
+        ]
+      },
+      'current-dev': {
+        surface: 'Reading Plan',
+        label: 'Current (dev) · Missing Button Regression',
+        short: 'Current (dev · Missing)',
+        dot: '#ef4444',
+        recommended: false,
+        summary: 'Current production/dev PlanDayScreen after PR #116 embedded PlanReaderScreen(embedded: true). Standalone PlanReaderScreen’s AppBar was bypassed, leaving no way to read the full chapter.',
+        bullets: [
+          '<strong>Trapped in 1-verse excerpt:</strong> In <strong>Жаныңдамын</strong> (1,431/1,431 partial passages), readers see only <code>Romans 12:2</code> with empty screen space below and no way to inspect verse 1 or verses 3–21.',
+          '<strong>Manual workaround today:</strong> Users must exit the plan, tap the Read tab, open the book/chapter picker, and manually look up Romans 12.'
+        ]
+      }
+    };
+
+    const state = {
+      leftVariant: VARIANTS[params.get('left')] ? params.get('left') : 'option-b',
+      rightVariant: VARIANTS[params.get('right')] ? params.get('right') : 'current-dev',
+      scenario: SCENARIOS[params.get('scenario')] ? params.get('scenario') : 'janyndamyn',
+      lang: ['kk', 'ru', 'en'].includes(params.get('lang')) ? params.get('lang') : 'kk',
+      dark: params.get('theme') !== 'light',
+      showOnFullChapter: params.get('fullch') === '1',
+      narrowMode: params.get('mode') === 'stack' ? 'stack' : 'single',
+      phoneWidth: [360, 390, 430].includes(Number(params.get('w'))) ? Number(params.get('w')) : 390,
+      // Per-slot interactive state: view ('plan' | 'reader'), inlineExpanded (bool), stepIdx (0..stepsCount-1)
+      slotView: { left: 'plan', right: 'plan' },
+      slotExpanded: { left: params.get('expanded') === '1', right: params.get('expanded') === '1' },
+      slotStep: { left: 1, right: 1 },
+      slotToast: { left: null, right: null },
+      toastTimers: { left: null, right: null }
+    };
+
+    function showSlotToast(slot, msg) {
+      clearTimeout(state.toastTimers[slot]);
+      state.slotToast[slot] = msg;
+      renderAll();
+      state.toastTimers[slot] = setTimeout(() => {
+        state.slotToast[slot] = null;
+        renderAll();
+      }, 2800);
+    }
+
+    function openBookIcon(size = 18) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a3 3 0 0 1 2 1 3 3 0 0 1 2-1h5.5A2.5 2.5 0 0 1 22 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14a2 2 0 0 0-2 2 2 2 0 0 0-2-2H3.5A1.5 1.5 0 0 1 2 18.5z"/><line x1="12" y1="4" x2="12" y2="20"/></svg>`;
+    }
+
+    function audioSpeakerIcon() {
+      return `<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>`;
+    }
+
+    function buildTimelineHTML(slot, sc) {
+      const activeIdx = state.slotStep[slot];
+      return `
+        <div class="timeline-rail">
+          ${Array.from({ length: sc.stepsCount }).map((_, idx) => {
+            const isActive = idx === activeIdx;
+            const isDone = idx < activeIdx;
+            const prevDone = idx > 0 && (idx - 1) < activeIdx;
+            const size = isActive ? 32 : 28;
+            const borderW = isActive ? 2 : 1;
+            const bg = isActive ? 'var(--app-card)' : (isDone ? 'var(--app-primary)' : 'var(--app-card)');
+            const borderColor = isActive ? 'var(--app-primary)' : (isDone ? 'var(--app-primary)' : 'var(--app-border)');
+            const glow = isActive ? 'box-shadow: 0 0 0 4px var(--app-timeline-glow);' : '';
+            const content = isDone
+              ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--app-on-primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
+              : `<span style="font-size:${isActive ? 14 : 12}px; font-weight:700; color:${isActive ? 'var(--app-primary)' : 'var(--app-text-sec)'};">${idx + 1}</span>`;
+            return `
+              <div class="timeline-node">
+                ${idx > 0 ? `<div class="timeline-connector" style="background:${prevDone ? 'var(--app-primary)' : 'var(--app-border)'};"></div>` : ''}
+                <div class="timeline-bubble" data-action="step" data-slot="${slot}" data-step-idx="${idx}"
+                  style="width:${size}px; height:${size}px; background:${bg}; border:${borderW}px solid ${borderColor}; ${glow}">
+                  ${content}
+                </div>
+                ${idx < sc.stepsCount - 1 ? `<div class="timeline-connector" style="background:${isDone ? 'var(--app-primary)' : 'var(--app-border)'};"></div>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderReaderScreenHTML(slot, sc, t) {
+      const verses = sc.verses[state.lang];
+      const [minV, maxV] = sc.excerptRange;
+      const planName = sc.planTitle[state.lang];
+      const passTitle = sc.passageTitle[state.lang];
+      const chapTitle = sc.chapterTitle[state.lang];
+      const heading = sc.heading[state.lang];
+
+      const versesHTML = verses.map((v, idx) => {
+        const isAnchor = sc.isPartial && v.num >= minV && v.num <= maxV;
+        const showEllipsisGap = idx > 0 && (v.num - verses[idx - 1].num > 1);
+        return `
+          ${showEllipsisGap ? `<div style="text-align:center; padding:4px 0; font-size:12px; color:var(--app-text-muted); letter-spacing:0.25em;">• • •</div>` : ''}
+          <div class="verse-row app-serif ${isAnchor ? 'is-reader-anchor' : ''}">
+            ${isAnchor && (idx === 0 || !(verses[idx - 1].num >= minV && verses[idx - 1].num <= maxV)) ? `
+              <div style="font-family:system-ui,sans-serif; font-size:12px; font-weight:700; color:var(--app-primary); margin-bottom:4px;">${t.planPassageBadge} · ${passTitle}</div>
+            ` : ''}
+            <span style="font-family:system-ui,sans-serif; font-size:13px; font-weight:700; color:var(--app-verse-num); margin-right:6px;">${v.num}</span>${v.text}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <!-- Status Bar -->
+        <div style="height:36px; padding:0 20px; display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:600; color:var(--app-text); flex-shrink:0;">
+          <span>9:41</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span>5G</span>
+            <span style="display:inline-block; width:22px; height:11px; border:1.5px solid currentColor; border-radius:3px; padding:1.5px;">
+              <span style="display:block; width:100%; height:100%; background:currentColor; border-radius:1px;"></span>
+            </span>
+          </div>
+        </div>
+
+        <!-- ReaderAppBar (/read-whole) -->
+        <div style="height:56px; padding:0 8px 0 4px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; background:var(--app-surface);">
+          <button data-action="back-to-plan" data-slot="${slot}" type="button" title="${t.backToPlanBtn}"
+            style="height:40px; padding:0 10px 0 6px; border:none; background:transparent; color:var(--app-primary); display:inline-flex; align-items:center; gap:2px; cursor:pointer; border-radius:10px; font-size:13px; font-weight:700;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+
+          <div style="display:inline-flex; align-items:center; gap:4px; color:${state.dark ? 'var(--app-text)' : 'var(--app-primary)'}; min-width:0;">
+            <span class="app-serif" style="font-size:17px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${chapTitle}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+
+          <button data-action="reader-audio-toast" data-slot="${slot}" type="button" title="Chapter audio unlocked in full Reader"
+            style="width:40px; height:40px; border:none; background:transparent; color:${state.dark ? 'var(--app-text)' : 'var(--app-primary)'}; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:9999px;">
+            ${audioSpeakerIcon()}
+          </button>
+        </div>
+
+        <!-- Subtle Plan Return Context Banner -->
+        <div class="reader-banner">
+          <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${t.backToPlanBanner(planName, passTitle)}</span>
+          <button data-action="back-to-plan" data-slot="${slot}" type="button"
+            style="flex-shrink:0; padding:4px 9px; border-radius:8px; border:none; background:var(--app-primary); color:var(--app-on-primary); font-size:12px; font-weight:700; cursor:pointer;">
+            ← ${t.backToPlanBtn}
+          </button>
+        </div>
+
+        <!-- Full Chapter Scrollable Text -->
+        <div style="flex:1; min-height:0; overflow-y:auto; padding:10px 20px 36px 20px;">
+          <div class="app-serif" style="text-align:center; font-size:20px; font-weight:700; line-height:1.35; margin:4px 0 14px; color:var(--app-text);">${heading}</div>
+          ${versesHTML}
+          <div style="margin-top:20px; text-align:center; font-size:12px; color:var(--app-text-muted);">
+            /read-whole · ${chapTitle} · ${t.chapterRangeMeta(sc.chapterNum, sc.totalVersesInChapter)}
+          </div>
+        </div>
+
+        ${state.slotToast[slot] ? `<div class="snackbar"><span>${state.slotToast[slot]}</span></div>` : ''}
+      `;
+    }
+
+    function renderPlanScreenHTML(slot, variant, sc, t) {
+      const stepIdx = state.slotStep[slot];
+      const isThoughtStep = stepIdx === 0;
+      const showButton = !isThoughtStep && (sc.isPartial || state.showOnFullChapter);
+      const isExpandedInline = variant === 'option-b' && state.slotExpanded[slot];
+      const planName = sc.planTitle[state.lang];
+      const dayBadge = sc.dayBadge[state.lang];
+      const passTitle = sc.passageTitle[state.lang];
+      const chapTitle = sc.chapterTitle[state.lang];
+      const heading = sc.heading[state.lang];
+      const verses = sc.verses[state.lang];
+      const [minV, maxV] = sc.excerptRange;
+
+      const slicedVerses = sc.isPartial
+        ? verses.filter((v) => v.num >= minV && v.num <= maxV)
+        : verses;
+      const displayedVerses = isExpandedInline ? verses : slicedVerses;
+      const hasEarlier = sc.isPartial && minV > 1;
+      const hasLater = sc.isPartial && maxV < sc.totalVersesInChapter;
+
+      const appBarRightActions = [];
+      if (variant === 'option-c' && showButton) {
+        appBarRightActions.push(`
+          <button data-action="open-whole-reader" data-slot="${slot}" type="button" title="${t.readWholeChapter}"
+            style="width:38px; height:38px; border:none; background:transparent; color:${state.dark ? 'var(--app-text)' : 'var(--app-primary)'}; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:9999px;">
+            ${openBookIcon(21)}
+          </button>
+        `);
+      }
+      if (!isThoughtStep && sc.hasAudioOnStep) {
+        appBarRightActions.push(`
+          <button data-action="step-audio-toast" data-slot="${slot}" type="button" title="1-tap play chapter audio"
+            style="width:38px; height:38px; border:none; background:transparent; color:${state.dark ? 'var(--app-text)' : 'var(--app-primary)'}; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:9999px;">
+            ${audioSpeakerIcon()}
+          </button>
+        `);
+      }
+
+      let bodyInnerHTML = '';
+      if (isThoughtStep) {
+        bodyInnerHTML = `
+          <div class="app-serif" style="font-size:17px; line-height:1.68; color:var(--app-text); padding-top:4px;">
+            ${t.thoughtBody}
+          </div>
+        `;
+      } else {
+        const versesHTML = displayedVerses.map((v, idx) => {
+          const isPlanAnchor = isExpandedInline && sc.isPartial && v.num >= minV && v.num <= maxV;
+          const isContextDim = isExpandedInline && sc.isPartial && !isPlanAnchor;
+          const showEllipsisGap = isExpandedInline && idx > 0 && (v.num - displayedVerses[idx - 1].num > 1);
+          const firstAnchor = isPlanAnchor && (idx === 0 || !(displayedVerses[idx - 1].num >= minV && displayedVerses[idx - 1].num <= maxV));
+          return `
+            ${showEllipsisGap ? `<div style="text-align:center; padding:4px 0; font-size:12px; color:var(--app-text-muted); letter-spacing:0.25em;">• • •</div>` : ''}
+            <div class="verse-row app-serif ${isPlanAnchor ? 'is-plan-anchor' : ''} ${isContextDim ? 'is-context-dim' : ''}">
+              ${firstAnchor ? `<div style="font-family:system-ui,sans-serif; font-size:12px; font-weight:700; color:var(--app-gold); margin-bottom:4px;">${t.planPassageBadge} · ${passTitle}</div>` : ''}
+              <span style="font-family:system-ui,sans-serif; font-size:13.5px; font-weight:700; color:var(--app-verse-num); margin-right:6px;">${v.num}</span>${v.text}
+            </div>
+          `;
+        }).join('');
+
+        let beforeVersesUI = '';
+        let afterVersesUI = '';
+
+        if (variant === 'option-b' && showButton) {
+          if (!isExpandedInline && hasEarlier) {
+            beforeVersesUI = `
+              <button class="context-strip-btn" data-action="toggle-inline-expand" data-slot="${slot}" type="button">
+                <span>↑ ${t.earlierVerses(minV - 1)}</span>
+              </button>
+            `;
+          }
+          if (!isExpandedInline) {
+            afterVersesUI = `
+              <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px;">
+                <button class="inline-expand-btn" data-action="toggle-inline-expand" data-slot="${slot}" type="button" style="justify-content:center; width:100%; padding:11px 14px;">
+                  ${openBookIcon(17)}
+                  <span>${t.readWholeChapter}</span>
+                  ${hasLater ? `<span style="opacity:0.75; font-weight:600;">(${maxV + 1}–${sc.totalVersesInChapter})</span>` : ''}
+                </button>
+              </div>
+            `;
+          } else {
+            afterVersesUI = `
+              <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--app-border); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                <button class="inline-expand-btn" data-action="toggle-inline-expand" data-slot="${slot}" type="button">
+                  <span>↑ ${t.showExcerptOnly}</span>
+                </button>
+                <button data-action="open-whole-reader" data-slot="${slot}" type="button"
+                  style="border:none; background:transparent; color:var(--app-primary); font-size:12.5px; font-weight:700; cursor:pointer; padding:6px 4px; display:inline-flex; align-items:center; gap:4px;">
+                  <span>${t.openInReader} ↗</span>
+                </button>
+              </div>
+            `;
+          }
+        } else if (variant === 'option-a' && showButton) {
+          afterVersesUI = `
+            <button class="excerpt-cta-card" data-action="open-whole-reader" data-slot="${slot}" type="button">
+              <div style="display:flex; align-items:center; gap:11px; min-width:0;">
+                <div style="width:38px; height:38px; border-radius:11px; background:var(--app-day-badge-bg); color:var(--app-primary); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  ${openBookIcon(19)}
+                </div>
+                <div style="min-width:0;">
+                  <div style="font-size:14px; font-weight:700; color:var(--app-text);">${t.readWholeChapter}</div>
+                  <div style="font-size:12px; color:var(--app-text-sec); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${chapTitle} · ${t.chapterRangeMeta(sc.chapterNum, sc.totalVersesInChapter)}</div>
+                </div>
+              </div>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--app-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          `;
+        } else if (variant === 'current-dev' && sc.isPartial) {
+          afterVersesUI = `
+            <div style="margin-top:24px; padding:12px 14px; border-radius:12px; border:1px dashed rgba(239,68,68,0.45); background:rgba(239,68,68,0.08); color:var(--app-text-sec); font-size:12.5px; line-height:1.45;">
+              ${t.noContextHint}
+            </div>
+          `;
+        }
+
+        bodyInnerHTML = `
+          ${(!sc.isPartial || isExpandedInline) ? `<div class="app-serif" style="font-size:18px; font-weight:700; margin:2px 0 10px; color:var(--app-text);">${heading}</div>` : ''}
+          ${beforeVersesUI}
+          ${versesHTML}
+          ${afterVersesUI}
+        `;
+      }
+
+      const stepHeadingText = isThoughtStep ? t.thoughtTitle : (isExpandedInline ? chapTitle : passTitle);
+
+      return `
+        <!-- Status Bar -->
+        <div style="height:36px; padding:0 20px; display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:600; color:var(--app-text); flex-shrink:0;">
+          <span>9:41</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span>5G</span>
+            <span style="display:inline-block; width:22px; height:11px; border:1.5px solid currentColor; border-radius:3px; padding:1.5px;">
+              <span style="display:block; width:100%; height:100%; background:currentColor; border-radius:1px;"></span>
+            </span>
+          </div>
+        </div>
+
+        <!-- PlanDayScreen AppScreenBar -->
+        <div style="height:56px; padding:0 8px 0 4px; display:flex; align-items:center; gap:6px; flex-shrink:0; background:var(--app-surface);">
+          <div style="width:40px; height:40px; display:flex; align-items:center; justify-content:center; color:var(--app-text); flex-shrink:0;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </div>
+          <div style="flex:1; min-width:0; display:flex; align-items:center; gap:8px;">
+            <div style="flex:1; min-width:0; font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--app-text);">${planName}</div>
+            <div style="flex-shrink:0; padding:4px 10px; border-radius:20px; background:var(--app-day-badge-bg); color:var(--app-primary); font-size:12px; font-weight:700; white-space:nowrap;">${dayBadge}</div>
+          </div>
+          ${appBarRightActions.length ? `<div style="display:flex; align-items:center; gap:2px; flex-shrink:0;">${appBarRightActions.join('')}</div>` : '<div style="width:6px;"></div>'}
+        </div>
+
+        <!-- Middle Viewport: Vertical Timeline + Embedded PlanReaderScreen -->
+        <div style="flex:1; min-height:0; position:relative; display:flex; flex-direction:column;">
+          ${buildTimelineHTML(slot, sc)}
+
+          <div style="flex:1; min-height:0; display:flex; flex-direction:column;">
+            <!-- Passage Heading -->
+            <div style="padding:14px 20px 8px 52px; flex-shrink:0;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div class="app-serif" style="font-size:22px; font-weight:700; line-height:1.25; color:var(--app-text);">${stepHeadingText}</div>
+                ${isExpandedInline ? `
+                  <button data-action="toggle-inline-expand" data-slot="${slot}" type="button"
+                    style="flex-shrink:0; padding:4px 10px; border-radius:999px; border:1px solid var(--app-border); background:var(--app-card); color:var(--app-primary); font-size:12px; font-weight:700; cursor:pointer;">
+                    ${passTitle}
+                  </button>
+                ` : ''}
+              </div>
+              ${variant === 'option-d' && showButton ? `
+                <button class="under-title-chip" data-action="open-whole-reader" data-slot="${slot}" type="button">
+                  ${openBookIcon(15)}
+                  <span>${t.readWholeChapter}</span>
+                  <span>↗</span>
+                </button>
+              ` : ''}
+            </div>
+
+            <!-- Scrollable Content -->
+            <div data-role="plan-scroll" style="flex:1; min-height:0; overflow-y:auto; padding:4px 20px 28px 52px;">
+              ${bodyInnerHTML}
+            </div>
+          </div>
+        </div>
+
+        <!-- Static Bottom Control Bar -->
+        <div style="background:var(--app-card); border-top:1px solid var(--app-border); padding:10px 16px 14px; flex-shrink:0;">
+          <button data-action="next-step" data-slot="${slot}" type="button"
+            style="width:100%; height:48px; border-radius:14px; border:none; background:var(--app-primary); color:var(--app-on-primary); font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>${stepIdx === sc.stepsCount - 1 ? t.finishDay : t.completedNext}</span>
+          </button>
+        </div>
+
+        ${state.slotToast[slot] ? `<div class="snackbar"><span>${state.slotToast[slot]}</span></div>` : ''}
+      `;
+    }
+
+    function renderSlot(slot, variant) {
+      const container = document.getElementById(`screen-${slot}`);
+      container.className = `phone-screen ${state.dark ? 'app-dark' : 'app-light'}`;
+      const sc = SCENARIOS[state.scenario];
+      const t = L10N[state.lang];
+
+      if (state.slotView[slot] === 'reader') {
+        container.innerHTML = renderReaderScreenHTML(slot, sc, t);
+      } else {
+        container.innerHTML = renderPlanScreenHTML(slot, variant, sc, t);
+      }
+
+      const meta = VARIANTS[variant];
+      document.getElementById(`title-${slot}`).innerHTML = `
+        <span class="dot" style="background:${meta.dot};"></span>
+        <span class="surface-pill">${state.slotView[slot] === 'reader' ? 'ReaderScreen (/read-whole)' : meta.surface}</span>
+        ${meta.recommended ? '<span class="rec-tag">Recommended</span>' : ''}
+      `;
+      document.getElementById(`notes-${slot}`).innerHTML = `
+        <div class="heading">${meta.label}</div>
+        <div>${meta.summary}</div>
+        ${meta.bullets.map((b, i) => `<div>${i + 1}. ${b}</div>`).join('')}
+      `;
+
+      wirePhoneInteractions(container, slot, sc, t);
+    }
+
+    function wirePhoneInteractions(container, slot, sc, t) {
+      container.querySelectorAll('[data-action="open-whole-reader"]').forEach((el) => {
+        el.onclick = () => {
+          state.slotView[slot] = 'reader';
+          renderAll();
+          showSlotToast(slot, t.readTabProtected);
+        };
+      });
+
+      container.querySelectorAll('[data-action="back-to-plan"]').forEach((el) => {
+        el.onclick = () => {
+          state.slotView[slot] = 'plan';
+          renderAll();
+        };
+      });
+
+      container.querySelectorAll('[data-action="toggle-inline-expand"]').forEach((el) => {
+        el.onclick = () => {
+          state.slotExpanded[slot] = !state.slotExpanded[slot];
+          renderAll();
+        };
+      });
+
+      container.querySelectorAll('[data-action="step"]').forEach((el) => {
+        el.onclick = () => {
+          state.slotStep[slot] = Number(el.dataset.stepIdx);
+          state.slotExpanded[slot] = false;
+          renderAll();
+        };
+      });
+
+      container.querySelectorAll('[data-action="next-step"]').forEach((el) => {
+        el.onclick = () => {
+          state.slotStep[slot] = (state.slotStep[slot] + 1) % sc.stepsCount;
+          state.slotExpanded[slot] = false;
+          renderAll();
+        };
+      });
+
+      container.querySelectorAll('[data-action="reader-audio-toast"]').forEach((el) => {
+        el.onclick = () => {
+          showSlotToast(slot, `${sc.chapterTitle[state.lang]} — full chapter audio ready in ReaderScreen.`);
+        };
+      });
+
+      container.querySelectorAll('[data-action="step-audio-toast"]').forEach((el) => {
+        el.onclick = () => {
+          showSlotToast(slot, `${sc.chapterTitle[state.lang]} — 1-tap chapter audio plays on full-chapter steps.`);
+        };
+      });
+    }
+
+    function populateSelects() {
+      const html = Object.entries(VARIANTS)
+        .map(([k, v]) => `<option value="${k}">${v.short}</option>`)
+        .join('');
+      const selL = document.getElementById('select-left');
+      const selR = document.getElementById('select-right');
+      selL.innerHTML = html;
+      selR.innerHTML = html;
+      selL.value = state.leftVariant;
+      selR.value = state.rightVariant;
+    }
+
+    function syncToolbar() {
+      const currentPair = `${state.leftVariant},${state.rightVariant}`;
+      document.querySelectorAll('#pair-switcher button').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.pair === currentPair);
+      });
+      document.querySelectorAll('#narrow-option-switcher button').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.opt === state.leftVariant);
+      });
+      document.querySelectorAll('#narrow-mode-switcher button').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.nmode === state.narrowMode);
+      });
+      document.querySelectorAll('#scenario-switcher button').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.scenario === state.scenario);
+      });
+      document.querySelectorAll('#lang-switcher button').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.lang === state.lang);
+      });
+      document.querySelectorAll('#width-switcher button').forEach((b) => {
+        b.classList.toggle('is-active', Number(b.dataset.width) === state.phoneWidth);
+      });
+
+      document.getElementById('compare-grid').dataset.narrowMode = state.narrowMode;
+      document.getElementById('select-left').value = state.leftVariant;
+      document.getElementById('select-right').value = state.rightVariant;
+
+      document.getElementById('btn-theme').textContent = state.dark ? 'App Theme: Dark' : 'App Theme: Light';
+      const btnFull = document.getElementById('btn-fullch-rule');
+      btnFull.textContent = state.showOnFullChapter ? 'Full Chapter: Show Button' : 'Full Chapter: Hide Button';
+      btnFull.classList.toggle('is-active', state.showOnFullChapter);
+
+      document.getElementById('shell-left').style.width = `${state.phoneWidth + 20}px`;
+      document.getElementById('shell-right').style.width = `${state.phoneWidth + 20}px`;
+    }
+
+    function notifyParentHeight() {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: 'kk-preview:resize',
+          id: '290-plan-see-whole-chapter',
+          height: document.documentElement.scrollHeight
+        }, '*');
+      }
+    }
+
+    function renderAll() {
+      syncToolbar();
+      renderSlot('left', state.leftVariant);
+      renderSlot('right', state.rightVariant);
+      notifyParentHeight();
+    }
+
+    populateSelects();
+
+    document.getElementById('select-left').onchange = (e) => {
+      state.leftVariant = e.target.value;
+      state.slotView.left = 'plan';
+      state.slotExpanded.left = false;
+      renderAll();
+    };
+    document.getElementById('select-right').onchange = (e) => {
+      state.rightVariant = e.target.value;
+      state.slotView.right = 'plan';
+      state.slotExpanded.right = false;
+      renderAll();
+    };
+
+    document.querySelectorAll('#pair-switcher button').forEach((b) => {
+      b.onclick = () => {
+        const [l, r] = b.dataset.pair.split(',');
+        state.leftVariant = l;
+        state.rightVariant = r;
+        state.slotView = { left: 'plan', right: 'plan' };
+        state.slotExpanded = { left: false, right: false };
+        renderAll();
+      };
+    });
+
+    document.querySelectorAll('#narrow-option-switcher button').forEach((b) => {
+      b.onclick = () => {
+        state.leftVariant = b.dataset.opt;
+        state.slotView.left = 'plan';
+        state.slotExpanded.left = false;
+        renderAll();
+      };
+    });
+
+    document.querySelectorAll('#narrow-mode-switcher button').forEach((b) => {
+      b.onclick = () => { state.narrowMode = b.dataset.nmode; renderAll(); };
+    });
+
+    document.querySelectorAll('#scenario-switcher button').forEach((b) => {
+      b.onclick = () => {
+        state.scenario = b.dataset.scenario;
+        const defStep = SCENARIOS[state.scenario].defaultStep;
+        state.slotStep = { left: defStep, right: defStep };
+        state.slotView = { left: 'plan', right: 'plan' };
+        state.slotExpanded = { left: false, right: false };
+        renderAll();
+      };
+    });
+
+    document.querySelectorAll('#lang-switcher button').forEach((b) => {
+      b.onclick = () => { state.lang = b.dataset.lang; renderAll(); };
+    });
+
+    document.getElementById('btn-theme').onclick = () => { state.dark = !state.dark; renderAll(); };
+    document.getElementById('btn-fullch-rule').onclick = () => { state.showOnFullChapter = !state.showOnFullChapter; renderAll(); };
+    document.getElementById('btn-reset-views').onclick = () => {
+      const defStep = SCENARIOS[state.scenario].defaultStep;
+      state.slotStep = { left: defStep, right: defStep };
+      state.slotView = { left: 'plan', right: 'plan' };
+      state.slotExpanded = { left: false, right: false };
+      renderAll();
+    };
+
+    document.querySelectorAll('#width-switcher button').forEach((b) => {
+      b.onclick = () => { state.phoneWidth = Number(b.dataset.width); renderAll(); };
+    });
+
+    
+    document.getElementById('btn-copy-link').onclick = (e) => {
+      const url = new URL(window.location.href);
+      url.searchParams.set('left', state.leftVariant);
+      url.searchParams.set('right', state.rightVariant);
+      url.searchParams.set('scenario', state.scenario);
+      url.searchParams.set('lang', state.lang);
+      url.searchParams.set('theme', state.dark ? 'dark' : 'light');
+      url.searchParams.set('expanded', state.slotExpanded.left ? '1' : '0');
+      url.searchParams.set('w', String(state.phoneWidth));
+      navigator.clipboard?.writeText(url.href).then(() => {
+        const btn = e.currentTarget;
+        btn.textContent = 'Link Copied!';
+        setTimeout(() => { btn.textContent = 'Copy Share Link'; }, 1600);
+      });
+    };
+
+    window.addEventListener('resize', notifyParentHeight);
+    renderAll();
+  </script>
+</body>
+</html>

@@ -8,6 +8,18 @@
   },
   "previews": [
     {
+      "id": "290-plan-see-whole-chapter",
+      "slug": "290-plan-see-whole-chapter",
+      "title": "Reading Plans: See Whole Chapter UI/UX Lab (#290)",
+      "trelloCard": "https://trello.com/c/rCYekqxL/290-plans-add-a-see-while-chapter-button",
+      "trelloNumber": 290,
+      "screen": "PlanDayScreen & PlanReaderScreen",
+      "status": "in-review",
+      "updatedAt": "2026-12-23",
+      "path": "previews/290-plan-see-whole-chapter/",
+      "summary": "Interactive comparison for restoring 'Read whole chapter' on partial-chapter Reading Plan excerpts (e.g., Janyndamyn's 1,431 single-verse passages & Does God Love Us): Option B (Recommended — Expand Full Chapter In-Place with highlighted plan excerpt + optional Open in Bible Reader), Option A (End-of-Excerpt Card -> /read-whole), Option D (Under-Title Pill), Option C (AppBar Icon), and Current (dev — missing button)."
+    },
+    {
       "id": "289-plan-audio-fix",
       "slug": "289-plan-audio-fix",
       "title": "Audio Player UI/UX Lab — Bible Reader & Reading Plans",
