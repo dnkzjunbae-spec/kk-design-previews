@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Kieli Kitap — Design Preview Template</title>
+  <link rel="stylesheet" href="../../shared/kk-preview-kit.css" />
+</head>
+<body>
+  <div class="kk-container">
+    <header id="standalone-header" class="kk-panel">
+      <div class="kk-eyebrow-row">
+        <a class="kk-meta-link" href="../../">← All Previews</a>
+        <span class="kk-meta-text">·</span>
+        <a class="kk-badge-primary" href="#" target="_blank" rel="noopener">Trello #XXX</a>
+        <a class="kk-badge-secondary" href="#" target="_blank" rel="noopener">PR #XXX ↗</a>
+      </div>
+      <details class="kk-header-details" open>
+        <summary class="kk-details-summary">Problem &amp; context ▾</summary>
+        <h1 class="kk-title">Feature Name — Interactive UI/UX Preview</h1>
+        <p class="kk-lede">
+          Describe the user problem, chosen option, and interactive elements reviewers should tap inside the phone below.
+        </p>
+      </details>
+    </header>
+
+    <!-- Mobile Sticky Review Bar -->
+    <div class="kk-mobile-bar">
+      <div class="kk-pill-rail" id="mobile-option-rail">
+        <button type="button" data-opt="proposed" class="is-active">Proposed ★</button>
+        <button type="button" data-opt="current">Current (dev)</button>
+      </div>
+      <div class="kk-mobile-bar-sub">
+        <button id="btn-mobile-flip" type="button" class="kk-ctrl-btn">vs Current</button>
+        <button id="btn-mobile-theme" type="button" class="kk-ctrl-btn">Dark / Light</button>
+      </div>
+    </div>
+
+    <!-- Desktop Toolbar -->
+    <div class="kk-toolbar">
+      <div class="kk-toolbar-row">
+        <div class="kk-toolbar-group">
+          <button id="btn-theme" type="button" class="kk-ctrl-btn">App Theme: Dark</button>
+          <button id="btn-copy-link" type="button" class="kk-ctrl-btn">Copy Share Link</button>
+        </div>
+        <div class="kk-toolbar-group kk-width-group">
+          <div class="kk-seg-wrap">
+            <span>Width:</span>
+            <div class="kk-seg" id="width-switcher">
+              <button type="button" data-width="360">360px</button>
+              <button type="button" data-width="390" class="is-active">390px</button>
+              <button type="button" data-width="430">430px</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side-by-Side Comparison Viewport -->
+    <section id="compare-grid" class="kk-compare-grid" data-narrow-mode="single">
+      <div class="kk-preview-col kk-col-left">
+        <div class="kk-col-header">
+          <div class="kk-col-title" id="title-left"></div>
+        </div>
+        <div id="shell-left" class="phone-shell" style="width: 410px;">
+          <div id="screen-left" class="phone-screen app-dark"></div>
+        </div>
+        <div id="notes-left" class="kk-notes-card"></div>
+      </div>
+
+      <div class="kk-preview-col kk-col-right">
+        <div class="kk-col-header">
+          <div class="kk-col-title" id="title-right"></div>
+        </div>
+        <div id="shell-right" class="phone-shell" style="width: 410px;">
+          <div id="screen-right" class="phone-screen app-dark"></div>
+        </div>
+        <div id="notes-right" class="kk-notes-card"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../../shared/kk-preview-kit.js"></script>
+  <script>
+    const { initEmbed, copyShareLink, renderStatusBar, renderPlanAppBar, renderBottomCTA } = window.KKPreviewKit;
+    const { params, notifyHeight } = initEmbed('template-preview');
+
+    const headerDetails = document.querySelector('.kk-header-details');
+    if (headerDetails && window.innerWidth <= 640) headerDetails.removeAttribute('open');
+
+    const VARIANTS = {
+      proposed: {
+        label: 'Proposed ★',
+        dot: '#10b981',
+        recommended: true,
+        summary: 'Replace this with your proposed UI variant.',
+        bullets: ['Interactive bullet 1', 'Interactive bullet 2']
+      },
+      current: {
+        label: 'Current (dev)',
+        dot: '#ef4444',
+        recommended: false,
+        summary: 'Baseline screen currently on dev.',
+        bullets: ['Pain point 1']
+      }
+    };
+
+    const state = {
+      left: params.get('left') === 'current' ? 'current' : 'proposed',
+      right: 'current',
+      dark: params.get('theme') !== 'light',
+      width: Number(params.get('w')) || 390
+    };
+
+    function renderSlot(slot, key) {
+      const screen = document.getElementById(`screen-${slot}`);
+      screen.className = `phone-screen ${state.dark ? 'app-dark' : 'app-light'}`;
+      screen.innerHTML = `
+        ${renderStatusBar('9:41')}
+        ${renderPlanAppBar({ planName: 'Sample Screen', dayBadge: 'Day 1/14' })}
+        <div class="phone-scroll" style="padding:16px 20px;">
+          <div class="app-serif" style="font-size:20px; font-weight:700; margin-bottom:10px;">${VARIANTS[key].label}</div>
+          <p class="app-serif" style="font-size:17px; line-height:1.65;">Build interactive Kieli Kitap screen mockups here using <code>--app-*</code> Flutter tokens.</p>
+        </div>
+        ${renderBottomCTA({ slot, label: 'Continue' })}
+      `;
+
+      const v = VARIANTS[key];
+      document.getElementById(`title-${slot}`).innerHTML = `
+        <span class="kk-dot" style="background:${v.dot};"></span>
+        <span class="kk-surface-pill">${v.label}</span>
+        ${v.recommended ? '<span class="kk-rec-tag">Recommended</span>' : ''}
+      `;
+      document.getElementById(`notes-${slot}`).innerHTML = `
+        <div class="heading">${v.label}</div>
+        <div>${v.summary}</div>
+        ${v.bullets.map((b, i) => `<div>${i + 1}. ${b}</div>`).join('')}
+      `;
+    }
+
+    function renderAll() {
+      document.querySelectorAll('#mobile-option-rail button').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.opt === state.left);
+      });
+      document.getElementById('btn-theme').textContent = state.dark ? 'App Theme: Dark' : 'App Theme: Light';
+      document.getElementById('shell-left').style.width = `${state.width + 20}px`;
+      document.getElementById('shell-right').style.width = `${state.width + 20}px`;
+      renderSlot('left', state.left);
+      renderSlot('right', state.right);
+      notifyHeight();
+    }
+
+    document.querySelectorAll('#mobile-option-rail button').forEach((b) => {
+      b.onclick = () => { state.left = b.dataset.opt; renderAll(); };
+    });
+    document.getElementById('btn-mobile-flip').onclick = () => {
+      state.left = state.left === 'proposed' ? 'current' : 'proposed';
+      renderAll();
+    };
+    document.getElementById('btn-mobile-theme').onclick = () => { state.dark = !state.dark; renderAll(); };
+    document.getElementById('btn-theme').onclick = () => { state.dark = !state.dark; renderAll(); };
+    document.getElementById('btn-copy-link').onclick = (e) => {
+      copyShareLink(e.currentTarget, { left: state.left, theme: state.dark ? 'dark' : 'light', w: state.width });
+    };
+    document.querySelectorAll('#width-switcher button').forEach((b) => {
+      b.onclick = () => {
+        state.width = Number(b.dataset.width);
+        document.querySelectorAll('#width-switcher button').forEach((x) => x.classList.toggle('is-active', x === b));
+        renderAll();
+      };
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

@@ -2,232 +2,199 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Kieli Kitap · Design Previews</title>
+  <link rel="stylesheet" href="./shared/kk-preview-kit.css" />
   <style>
-    :root {
-      --bg: #0f1416;
-      --card: #182024;
-      --border: #27343a;
-      --fg: #f1ede9;
-      --muted: #9db0b8;
-      --accent: #4dd0e1;
-      --accent-fg: #0b1c1f;
-      --badge-bg: rgba(77, 208, 225, 0.14);
-    }
-    @media (prefers-color-scheme: light) {
-      :root {
-        --bg: #f1f5f7;
-        --card: #ffffff;
-        --border: #dde7ec;
-        --fg: #12303a;
-        --muted: #5c7480;
-        --accent: #1b4f63;
-        --accent-fg: #ffffff;
-        --badge-bg: #e7f2f7;
-      }
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--fg);
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      padding: 28px 20px 48px;
-    }
-    .wrap {
-      max-width: 920px;
-      margin: 0 auto;
-    }
-    .hero {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px;
-      margin-bottom: 20px;
-    }
-    .eyebrow {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--accent);
-      background: var(--badge-bg);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 24px;
-      line-height: 1.25;
-    }
-    .subtitle {
-      margin: 0;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.55;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-    .item {
+    .hub-wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .hub-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .hub-item {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 20px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       transition: border-color 150ms ease, transform 150ms ease;
     }
-    .item:hover {
-      border-color: var(--accent);
-      transform: translateY(-1px);
-    }
-    .item-top {
+    .hub-item:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .hub-item-top {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
-    .meta {
+    .hub-meta {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       font-size: 12px;
       color: var(--muted);
     }
-    .pill {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: var(--badge-bg);
-      color: var(--accent);
-    }
-    .item h2 {
-      margin: 0;
-      font-size: 18px;
-    }
-    .item p {
-      margin: 0;
-      font-size: 14px;
-      line-height: 1.5;
-      color: var(--muted);
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 4px;
-    }
-    .btn {
+    .hub-item h2 { margin: 0; font-size: 18px; line-height: 1.3; color: var(--fg); }
+    .hub-item p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+    .hub-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+    .hub-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
+      min-height: 42px;
       padding: 9px 15px;
-      border-radius: 10px;
+      border-radius: 11px;
       font-size: 13px;
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
       border: 1px solid var(--border);
-      background: transparent;
+      background: var(--bg);
       color: var(--fg);
     }
-    .btn-primary {
+    .hub-btn-primary {
       background: var(--accent);
       color: var(--accent-fg);
       border-color: transparent;
     }
-    footer {
-      margin-top: 28px;
+    .hub-footer {
+      margin-top: 10px;
       text-align: center;
       font-size: 12px;
       color: var(--muted);
+      line-height: 1.6;
     }
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: var(--bg);
-      border: 1px solid var(--border);
+    @media (max-width: 640px) {
+      .hub-item { padding: 14px 15px; border-radius: 14px; }
+      .hub-item h2 { font-size: 16.5px; }
+      .hub-actions { flex-direction: column; }
+      .hub-actions .hub-btn { width: 100%; }
+      .hub-actions-secondary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+    }
+    @media (min-width: 641px) {
+      .hub-actions-secondary { display: contents; }
     }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <header class="hero">
-      <span class="eyebrow">Kieli Kitap · Design Lab</span>
-      <h1>Interactive UI Design Previews</h1>
-      <p class="subtitle">
-        Standalone shareable previews built for quick design &amp; QA review on mobile or desktop.
-        Powered by <code>manifest.json</code> and ready for drop-in integration into Office Web (via static folder or <code>?embed=1</code> iframe).
+  <main class="hub-wrap">
+    <header class="kk-panel">
+      <div class="kk-eyebrow-row">
+        <span class="kk-badge-primary">Kieli Kitap · Design Kit</span>
+        <span class="kk-badge-secondary">Mobile + Desktop Ready</span>
+      </div>
+      <h1 class="kk-title">Interactive UI Design Previews</h1>
+      <p class="kk-lede">
+        Reusable, shareable previews for quick Kieli Kitap UX review on phone or desktop.
+        Powered by <code>manifest.json</code> + <code>shared/kk-preview-kit</code> and drop-in ready for Office Web (<code>?embed=1</code>).
       </p>
     </header>
 
-    <section id="list" class="grid" aria-live="polite"></section>
+    <div class="kk-pill-rail" id="status-filter-rail" aria-label="Filter previews by status">
+      <button type="button" data-status="all" class="is-active">All Previews</button>
+      <button type="button" data-status="in-review">In Review</button>
+      <button type="button" data-status="sprint-backlog">Sprint Backlog</button>
+    </div>
 
-    <footer>
-      Office Web Integration: read <code>./manifest.json</code> or append <code>?embed=1</code> to any preview URL.
+    <section id="list" class="hub-grid" aria-live="polite"></section>
+
+    <footer class="hub-footer">
+      Authoring a new preview: copy <code>shared/template/index.html</code> into <code>previews/&lt;slug&gt;/</code> and register it in <code>manifest.json</code>.<br/>
+      Office Web Integration: read <code>./manifest.json</code> or embed any preview URL with <code>?embed=1</code>.
     </footer>
   </main>
 
+  <script src="./shared/kk-preview-kit.js"></script>
   <script>
-    async function loadHub() {
+    let allPreviews = [];
+    let activeFilter = 'all';
+
+    function formatStatus(s) {
+      if (!s) return 'Review';
+      return s.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+
+    function renderHub() {
       const list = document.getElementById('list');
+      const filtered = activeFilter === 'all'
+        ? allPreviews
+        : allPreviews.filter((p) => p.status === activeFilter);
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="kk-panel" style="text-align:center; color:var(--muted);">No previews match this filter.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((p) => `
+        <article class="hub-item">
+          <div class="hub-item-top">
+            <div class="hub-meta">
+              ${p.trelloNumber ? `<span class="kk-badge-secondary">Trello #${p.trelloNumber}</span>` : ''}
+              ${p.prNumber ? `<span class="kk-rec-tag">PR #${p.prNumber}</span>` : ''}
+              <span>${p.screen || ''}</span>
+              <span>·</span>
+              <span>${p.updatedAt || ''}</span>
+            </div>
+            <span class="kk-surface-pill">${formatStatus(p.status)}</span>
+          </div>
+          <h2>${p.title}</h2>
+          <p>${p.summary || ''}</p>
+          <div class="hub-actions">
+            <a class="hub-btn hub-btn-primary" href="./${p.path}">Open Interactive Preview →</a>
+            <div class="hub-actions-secondary">
+              ${p.prUrl ? `<a class="hub-btn" href="${p.prUrl}" target="_blank" rel="noopener">GitHub PR ↗</a>` : ''}
+              ${p.trelloCard ? `<a class="hub-btn" href="${p.trelloCard}" target="_blank" rel="noopener">Trello ↗</a>` : ''}
+              <button class="hub-btn" type="button" data-copy-path="${p.path}">Copy Link</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      list.querySelectorAll('[data-copy-path]').forEach((btn) => {
+        btn.onclick = () => {
+          const url = new URL('./' + btn.dataset.copyPath, window.location.href).href;
+          const prev = btn.textContent;
+          const mark = () => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => { btn.textContent = prev; }, 1600);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(mark);
+          } else {
+            window.KKPreviewKit.copyShareLink(btn, {});
+          }
+        };
+      });
+    }
+
+    async function loadHub() {
       try {
         const res = await fetch('./manifest.json', { cache: 'no-store' });
         const data = await res.json();
-        list.innerHTML = (data.previews || []).map((p) => `
-          <article class="item">
-            <div class="item-top">
-              <div class="meta">
-                ${p.trelloNumber ? `<span class="pill">Trello #${p.trelloNumber}</span>` : ''}
-                <span>${p.screen || ''}</span>
-                <span>·</span>
-                <span>Updated ${p.updatedAt || ''}</span>
-              </div>
-              <span class="pill">${p.status || 'review'}</span>
-            </div>
-            <h2>${p.title}</h2>
-            <p>${p.summary || ''}</p>
-            <div class="actions">
-              <a class="btn btn-primary" href="./${p.path}">Open Interactive Preview →</a>
-              ${p.trelloCard ? `<a class="btn" href="${p.trelloCard}" target="_blank" rel="noopener">Trello Card</a>` : ''}
-              <button class="btn" type="button" onclick="copyPreviewUrl('${p.path}', this)">Copy Share Link</button>
-            </div>
-          </article>
-        `).join('');
+        allPreviews = data.previews || [];
+        renderHub();
       } catch (err) {
-        list.innerHTML = `
-          <article class="item">
-            <h2>Audio Controls on Multi-Step Reading Plans (#289)</h2>
-            <div class="actions">
-              <a class="btn btn-primary" href="./previews/289-plan-audio-fix/">Open Interactive Preview →</a>
+        document.getElementById('list').innerHTML = `
+          <article class="hub-item">
+            <h2>Reading Plans: See Whole Chapter UI/UX Lab (#290)</h2>
+            <div class="hub-actions">
+              <a class="hub-btn hub-btn-primary" href="./previews/290-plan-see-whole-chapter/">Open Interactive Preview →</a>
             </div>
           </article>
         `;
       }
     }
 
-    function copyPreviewUrl(path, btn) {
-      const url = new URL('./' + path, window.location.href).href;
-      navigator.clipboard?.writeText(url).then(() => {
-        const prev = btn.textContent;
-        btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = prev; }, 1600);
-      });
-    }
+    document.querySelectorAll('#status-filter-rail button').forEach((btn) => {
+      btn.onclick = () => {
+        activeFilter = btn.dataset.status;
+        document.querySelectorAll('#status-filter-rail button').forEach((b) => {
+          b.classList.toggle('is-active', b === btn);
+        });
+        renderHub();
+      };
+    });
 
     loadHub();
   </script>

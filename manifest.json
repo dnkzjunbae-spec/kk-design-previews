@@ -1,10 +1,11 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "hubTitle": "Kieli Kitap — Design Previews",
+  "sharedRoot": "shared/",
   "integration": {
     "embedQueryParam": "embed=1",
     "resizeMessageType": "kk-preview:resize",
-    "staticRootHint": "Copy previews/<slug>/ into your Office Web public/previews/ folder or iframe the hosted preview URL with ?embed=1."
+    "staticRootHint": "Copy shared/, manifest.json, and previews/<slug>/ into Office Web public/ or iframe any hosted preview URL with ?embed=1."
   },
   "previews": [
     {
@@ -13,11 +14,15 @@
       "title": "Reading Plans: See Whole Chapter UI/UX Lab (#290)",
       "trelloCard": "https://trello.com/c/rCYekqxL/290-plans-add-a-see-while-chapter-button",
       "trelloNumber": 290,
+      "prUrl": "https://github.com/kielikitap/kieli-kitap-app/pull/136",
+      "prNumber": 136,
+      "recommendedOption": "Option B · Expand Full Chapter In-Place",
+      "mobileReady": true,
       "screen": "PlanDayScreen & PlanReaderScreen",
       "status": "in-review",
       "updatedAt": "2026-12-23",
       "path": "previews/290-plan-see-whole-chapter/",
-      "summary": "Interactive comparison for restoring 'Read whole chapter' on partial-chapter Reading Plan excerpts (e.g., Janyndamyn's 1,431 single-verse passages & Does God Love Us): Option B (Recommended — Expand Full Chapter In-Place with highlighted plan excerpt + optional Open in Bible Reader), Option A (End-of-Excerpt Card -> /read-whole), Option D (Under-Title Pill), Option C (AppBar Icon), and Current (dev — missing button)."
+      "summary": "Interactive mobile + desktop comparison for restoring 'Read whole chapter' on partial-chapter Reading Plan excerpts (e.g., Janyndamyn's 1,431 single-verse passages & Does God Love Us): Option B (Chosen in PR #136 — Expand Full Chapter In-Place with highlighted plan excerpt + optional Open in Bible Reader), Option A (End-of-Excerpt Card -> /read-whole), Option D (Under-Title Pill), Option C (AppBar Icon), and Current (dev — missing button)."
     },
     {
       "id": "289-plan-audio-fix",
@@ -25,9 +30,13 @@
       "title": "Audio Player UI/UX Lab — Bible Reader & Reading Plans",
       "trelloCard": "https://trello.com/c/Nz71wJR1/291-plans-replace-left-active-verse-line-with-read-along-spotlight-during-audio-playback",
       "trelloNumber": 291,
+      "prUrl": "https://github.com/kielikitap/kieli-kitap-app/pull/132",
+      "prNumber": 132,
+      "recommendedOption": "Option B · Read-Along Spotlight",
+      "mobileReady": true,
       "screen": "ReaderScreen & PlanDayScreen",
       "status": "sprint-backlog",
-      "updatedAt": "2026-12-22",
+      "updatedAt": "2026-12-23",
       "path": "previews/289-plan-audio-fix/",
       "summary": "Full interactive Audio Player UI/UX lab across Normal Bible Reader (Shipped Gutter Line & Spotlight) and Reading Plans (Option B Recommended Spotlight, Option C Auto-Collapse, PR #132, Before Bug) — includes 1-tap play, 0ms loading, Stage 2 controls, offline download sheet, vertical rail scrubbing, Follow Audio pill, and Paragraph vs Verse-per-Line modes."
     }
