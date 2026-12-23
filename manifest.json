@@ -9,6 +9,20 @@
   },
   "previews": [
     {
+      "id": "268-narsoz-plan",
+      "slug": "268-narsoz-plan",
+      "title": "NarSoz as a Daily Reading Plan: 24–30 December (#268)",
+      "trelloCard": "https://trello.com/c/jegtmonv/268-add-narsoz-into-the-app",
+      "trelloNumber": 268,
+      "recommendedOption": "Four-step day with video and map tiles above the reading",
+      "mobileReady": true,
+      "screen": "PlanDetailScreen & PlanDayScreen",
+      "status": "in-review",
+      "updatedAt": "2026-12-23",
+      "path": "previews/268-narsoz-plan/",
+      "summary": "Working mock-up of seven real NarSoz days (Isaiah 61–66) as a calendar-based plan: reading, reflection, God's character and lessons, prayer, with the published daily audio. Adds the related video (#263) and map (#267) ideas where they fit. Maps are simple own drawings with approximate positions."
+    },
+    {
       "id": "267-plan-maps",
       "slug": "267-plan-maps",
       "title": "Maps in Reading Plans: Paul's Journey to Rome (#267)",

@@ -5,6 +5,7 @@ Mobile-first, zero-build-dependency interactive UI previews for Kieli Kitap revi
 ## Live URLs (GitHub Pages)
 
 - **Preview Hub:** https://dnkzjunbae-spec.github.io/kk-design-previews/
+- **#268 NarSoz as a Reading Plan:** https://dnkzjunbae-spec.github.io/kk-design-previews/previews/268-narsoz-plan/
 - **#263 Add Videos to Plans:** https://dnkzjunbae-spec.github.io/kk-design-previews/previews/263-plan-videos/
 - **#290 Plan See Whole Chapter (PR #136):** https://dnkzjunbae-spec.github.io/kk-design-previews/previews/290-plan-see-whole-chapter/
 - **#289 / #291 Audio Player UI/UX Lab:** https://dnkzjunbae-spec.github.io/kk-design-previews/previews/289-plan-audio-fix/
