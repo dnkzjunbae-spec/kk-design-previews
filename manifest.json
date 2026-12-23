@@ -9,6 +9,20 @@
   },
   "previews": [
     {
+      "id": "263-plan-videos",
+      "slug": "263-plan-videos",
+      "title": "Reading Plans: Add Related Videos UI/UX Lab (#263)",
+      "trelloCard": "https://trello.com/c/WjX8jMP7/263-add-videos-to-plans",
+      "trelloNumber": 263,
+      "recommendedOption": "Option 1 · Related Video Companion Banner (Catalog-Driven)",
+      "mobileReady": true,
+      "screen": "PlanDetailScreen & PlanDayScreen",
+      "status": "in-review",
+      "updatedAt": "2026-12-23",
+      "path": "previews/263-plan-videos/",
+      "summary": "Interactive mobile + desktop proposal for attaching synced @bibleprojectkz & @KieliKitap catalog videos to matching Bible reading plan days: Option 1 (Recommended — non-blocking Companion Banner + day ▶ Video badge, zero sectionIndex breakage), Option 2 (Dedicated Video Step #1 with ▶ timeline bubble for curated plans), Option 3 (PlanDetailScreen horizontal video shelf + Companion Banner), and Current (dev)."
+    },
+    {
       "id": "290-plan-see-whole-chapter",
       "slug": "290-plan-see-whole-chapter",
       "title": "Reading Plans: See Whole Chapter UI/UX Lab (#290)",
