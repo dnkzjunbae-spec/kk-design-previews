@@ -9,6 +9,20 @@
   },
   "previews": [
     {
+      "id": "267-plan-maps",
+      "slug": "267-plan-maps",
+      "title": "Maps in Reading Plans: Paul's Journey to Rome (#267)",
+      "trelloCard": "https://trello.com/c/LyPdP1x5/267-add-maps-to-the-app",
+      "trelloNumber": 267,
+      "recommendedOption": "Map card under Acts 28 → full map → place sheet",
+      "mobileReady": true,
+      "screen": "PlanDayScreen",
+      "status": "in-review",
+      "updatedAt": "2026-12-23",
+      "path": "previews/267-plan-maps/",
+      "summary": "First maps test on Acts 28 (one-year plan, day 332): a map card under the reading, a full map with tappable places, and a verse sheet. The map is a placeholder drawing; final artwork depends on confirming usage rights."
+    },
+    {
       "id": "263-plan-videos",
       "slug": "263-plan-videos",
       "title": "Reading Plans: Add Related Videos UI/UX Lab (#263)",
