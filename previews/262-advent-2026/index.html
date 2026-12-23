@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Kieli Kitap — Advent 2026 Plan (#262)</title>
+  <link rel="stylesheet" href="../../shared/kk-preview-kit.css" />
+  <style>
+    .phone-screen button { font-family: inherit; }
+    .adv-hero { position: relative; overflow: hidden; border-radius: 18px; padding: 18px; color: #fff; background: #14414f; }
+    .adv-hero svg.orn { position: absolute; right: -34px; top: -34px; width: 170px; height: 170px; color: rgba(254, 214, 91, 0.2); }
+    .adv-hero h3 { position: relative; margin: 0 0 4px; font-size: 22px; line-height: 1.25; }
+    .adv-hero p { position: relative; margin: 0; font-size: 13px; color: rgba(255,255,255,0.86); max-width: 240px; }
+    .adv-progress { position: relative; height: 6px; margin-top: 14px; border-radius: 6px; background: rgba(255,255,255,0.22); overflow: hidden; }
+    .adv-progress span { display: block; height: 100%; background: #fed65b; }
+    .adv-count { position: relative; margin-top: 7px; font-size: 12px; font-weight: 600; }
+
+    .adv-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
+    .adv-tile { aspect-ratio: 1; min-width: 0; border-radius: 12px; border: 1px solid var(--app-border); background: var(--app-card); color: var(--app-text); font-size: 17px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; }
+    .adv-tile small { height: 14px; display: flex; align-items: center; font-size: 10px; font-weight: 700; }
+    .adv-tile.is-done { background: var(--app-day-badge-bg); color: var(--app-primary); }
+    .adv-tile.is-today { border: 2px solid var(--app-gold); background: var(--app-gold-bg); color: var(--app-gold); }
+    .adv-tile.is-future { background: transparent; color: var(--app-text-muted); border-style: dashed; }
+
+    .adv-card { width: 100%; text-align: left; border-radius: 16px; border: 1px solid var(--app-border); background: var(--app-card); color: var(--app-text); padding: 14px; margin-bottom: 11px; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+    .adv-card.is-current { border: 2px solid var(--app-primary); }
+    .adv-card b { display: block; font-size: 15px; line-height: 1.35; }
+    .adv-card span.sub { font-size: 12px; color: var(--app-text-sec); }
+    .adv-daypill { flex-shrink: 0; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; background: var(--app-day-badge-bg); color: var(--app-primary); }
+
+    .adv-video { position: relative; overflow: hidden; border: 0; width: 100%; color: #fff; background: #14414f; cursor: pointer; border-radius: 16px; display: flex; align-items: center; justify-content: center; padding: 0; }
+    .adv-video.tall { width: 218px; aspect-ratio: 9 / 16; margin: 0 auto; }
+    .adv-video.wide { aspect-ratio: 16 / 9; }
+    .adv-video svg.orn { position: absolute; width: 150%; max-width: 330px; color: rgba(254, 214, 91, 0.16); }
+    .adv-video .play { position: relative; width: 56px; height: 56px; border-radius: 50%; background: #fed65b; color: #12303a; display: flex; align-items: center; justify-content: center; }
+    .adv-video .cap { position: absolute; left: 14px; right: 14px; bottom: 12px; font-size: 13px; font-weight: 600; text-align: left; line-height: 1.35; }
+    .adv-video .dur { position: absolute; right: 10px; top: 10px; font-size: 12px; font-weight: 700; background: rgba(0,0,0,0.5); padding: 2px 7px; border-radius: 6px; }
+
+    .adv-video video, .adv-video img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #14414f; }
+    .adv-video .soon { position: relative; padding: 0 18px; font-size: 14px; font-weight: 700; line-height: 1.45; text-align: center; }
+    .adv-player { position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+    .adv-player video { height: 78%; max-width: 92%; aspect-ratio: 9 / 16; border-radius: 14px; background: #000; }
+    .adv-player button { min-height: 44px; padding: 0 22px; border-radius: 22px; border: 1px solid rgba(255,255,255,0.4); background: transparent; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+
+    .adv-title { margin: 18px 0 12px; font-size: 23px; line-height: 1.3; font-weight: 700; text-align: center; }
+    .adv-verse { margin: 0; font-size: 18px; line-height: 1.65; white-space: pre-line; }
+    .adv-ref { margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--app-primary); }
+    .adv-link { margin-top: 16px; width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid var(--app-pill-border); background: var(--app-pill-bg); color: var(--app-primary); font-weight: 700; font-size: 14px; cursor: pointer; }
+    .adv-section { font-size: 17px; font-weight: 700; margin: 16px 2px 10px; }
+    .kk-findings { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+    .kk-findings strong { color: var(--fg); }
+    .kk-findings li + li { margin-top: 6px; }
+    .kk-panel h2 { margin: 0 0 10px; font-size: 16px; }
+    @media (max-width: 640px) { #btn-mobile-more { flex-shrink: 0; } }
+  </style>
+</head>
+<body>
+  <div class="kk-container">
+    <header id="standalone-header" class="kk-panel">
+      <div class="kk-eyebrow-row">
+        <a class="kk-meta-link" href="../../">← All Previews</a>
+        <span class="kk-meta-text">·</span>
+        <a class="kk-badge-primary" href="https://trello.com/c/V0IUZeaA/262-add-advent-2026-plans" target="_blank" rel="noopener">Trello #262</a>
+        <span class="kk-badge-secondary">PlanDetailScreen &amp; PlanDayScreen</span>
+      </div>
+      <details class="kk-header-details" open>
+        <summary class="kk-details-summary">What to review ▾</summary>
+        <h1 class="kk-title">Advent 2026: 25 days of бата</h1>
+        <p class="kk-lede">
+          Each day has one short video, a blessing and a Bible verse, using the text prepared for this year.
+          <strong>The question to settle:</strong> should day 1 always be 1 December, or the day someone joins?
+          Tap a day in the phone to open it and play its reel from <a class="kk-meta-link" href="https://kkitap.net/" target="_blank" rel="noopener">kkitap.net</a>. Ornaments are placeholders.
+        </p>
+      </details>
+    </header>
+
+    <div class="kk-mobile-bar">
+      <div class="kk-pill-rail" data-seg="opt"></div>
+      <div class="kk-mobile-bar-sub">
+        <div class="kk-seg" data-seg="screen"></div>
+        <button id="btn-mobile-more" type="button" class="kk-ctrl-btn" aria-expanded="false">Options</button>
+      </div>
+    </div>
+
+    <div class="kk-toolbar" id="toolbar">
+      <div class="kk-toolbar-row">
+        <div class="kk-toolbar-group kk-desktop-only">
+          <span class="kk-state-label">Screen:</span>
+          <div class="kk-seg" data-seg="screen"></div>
+        </div>
+        <div class="kk-toolbar-group">
+          <span class="kk-state-label">Pretend today is:</span>
+          <div class="kk-seg" data-seg="today"></div>
+        </div>
+        <div class="kk-toolbar-group">
+          <button id="btn-theme" type="button" class="kk-ctrl-btn"></button>
+          <button id="btn-copy-link" type="button" class="kk-ctrl-btn">Copy Share Link</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="kk-compare-grid" data-narrow-mode="single">
+      <div class="kk-preview-col kk-col-left">
+        <div class="kk-col-header"><div class="kk-col-title" id="title-left"></div><select id="select-left" class="kk-variant-select" aria-label="Left preview"></select></div>
+        <div class="phone-shell" style="width:410px;"><div id="screen-left" class="phone-screen"></div></div>
+        <div id="notes-left" class="kk-notes-card"></div>
+      </div>
+      <div class="kk-preview-col kk-col-right">
+        <div class="kk-col-header"><div class="kk-col-title" id="title-right"></div><select id="select-right" class="kk-variant-select" aria-label="Right preview"></select></div>
+        <div class="phone-shell" style="width:410px;"><div id="screen-right" class="phone-screen"></div></div>
+        <div id="notes-right" class="kk-notes-card"></div>
+      </div>
+    </section>
+
+    <section class="kk-panel">
+      <h2>Compare the options</h2>
+      <div class="kk-matrix-wrap" style="overflow-x:auto;"><table class="kk-matrix">
+        <thead><tr><th>Option</th><th>Joining on 23 December</th><th>App work</th></tr></thead>
+        <tbody id="matrix-body"></tbody>
+      </table></div>
+      <div class="kk-matrix-cards" id="matrix-cards"></div>
+    </section>
+
+    <section class="kk-panel">
+      <h2>Needed before this can go into the app</h2>
+      <ul class="kk-findings">
+        <li><strong>Make the reels playable in the app.</strong> They are video files on kkitap.net, and the app’s plan player only plays YouTube links. Either upload them to YouTube or add a video file player.</li>
+        <li><strong>Add the last two reels.</strong> kkitap.net opens days 24 and 25 on their dates, so this preview shows a note instead.</li>
+        <li><strong>Day 16 has no title</strong> in the source text. The preview shows only its verse.</li>
+        <li><strong>Day 1 says 127:1–5,</strong> but the quoted text appears to be only the end of that passage. Please confirm the range.</li>
+        <li><strong>Kazakh only.</strong> There is no Russian or English text yet.</li>
+        <li><strong>New Kazakh labels</strong> in the calendar option are drafts and need a native check.</li>
+      </ul>
+    </section>
+  </div>
+
+  <script src="../../shared/kk-preview-kit.js"></script>
+  <script src="./days.js"></script>
+  <script>
+    const { icons, initEmbed, copyShareLink, renderStatusBar, renderPlanAppBar, renderTimeline, renderBottomCTA } = window.KKPreviewKit;
+    const { params, notifyHeight } = initEmbed('262-advent-2026');
+    const DAYS = window.ADVENT_DAYS;
+    const PLAN = 'Бата — береке бастауы';
+    const COVER = 'https://kkitap.net/advent/teaser-poster.jpg';
+    const $ = (id) => document.getElementById(id);
+    if (window.innerWidth <= 640) document.querySelector('.kk-header-details').removeAttribute('open');
+
+    const ORN = `<svg class="orn" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" aria-hidden="true">${[45, 135, 225, 315].map((r) => `<g transform="rotate(${r} 50 50)"><path d="M50 50V24"/><path d="M50 24c-4-12-20-10-19 1 1 8 11 8 11 1"/><path d="M50 24c4-12 20-10 19 1-1 8-11 8-11 1"/></g>`).join('')}<circle cx="50" cy="50" r="46" stroke-width="3"/></svg>`;
+    const PLAY = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+
+    const OPTIONS = {
+      calendar: {
+        label: 'A · Calendar', dot: '#10b981', rec: true,
+        join: 'Opens on day 23. Earlier days can still be opened.',
+        work: 'Largest: new calendar layout, fixed dates and a vertical video.',
+        notes: ['Day 1 is always 1 December and day 25 is Christmas.', 'Future days open on their date. Missed days stay open.', 'Video, blessing and verse sit on one page.']
+      },
+      list: {
+        label: 'B · Dated list', dot: '#f59e0b',
+        join: 'Opens on day 23. Earlier days can still be opened.',
+        work: 'Smaller: fixed dates only, on the current screens.',
+        notes: ['Same dates as A, using the schedule list people already know.', 'The day keeps two steps: video, then verse.', 'Vertical videos are cropped in the current wide thumbnail.']
+      },
+      current: {
+        label: 'C · App as it is', dot: '#ef4444',
+        join: 'Starts at day 1 and reaches Christmas on 16 January.',
+        work: 'None: plan content only.',
+        notes: ['Day 1 is the day someone joins.', 'Joining on 23 December puts the Christmas day on 16 January.', 'This is how every plan in the app works today.']
+      }
+    };
+    const pick = (v, allowed, d) => (allowed.includes(v) ? v : d);
+    const keys = Object.keys(OPTIONS);
+    const state = {
+      left: pick(params.get('left'), keys, 'calendar'),
+      right: pick(params.get('right'), keys, 'current'),
+      screen: pick(params.get('screen'), ['plan', 'day'], 'plan'),
+      today: Number(pick(params.get('today'), ['1', '23', '25'], '23')),
+      dark: params.get('theme') !== 'light'
+    };
+    const slots = { left: {}, right: {} };
+    const isFixed = (key) => key !== 'current';
+
+    function resetSlot(slot) {
+      const current = isFixed(state[slot]) ? state.today : 1;
+      slots[slot] = { day: current, step: 0, toast: '', done: new Set() };
+      if (isFixed(state[slot])) for (let d = 1; d < state.today; d++) if (d !== 9 && d !== 17) slots[slot].done.add(d);
+    }
+    function dateLabel(key, day) {
+      const d = new Date(2026, 11, (isFixed(key) ? 1 : state.today) + day - 1);
+      return `${d.getDate()} ${d.getMonth() === 11 ? 'жел' : 'қаң'}.`;
+    }
+    const currentDay = (key) => (isFixed(key) ? state.today : 1);
+    const titleOf = (d) => d.title || d.ref;
+
+    function planHero(slot) {
+      const n = slots[slot].done.size;
+      return `<div class="adv-hero">${ORN}<h3 class="app-serif">${PLAN}</h3><p>25 күн • 25 ашықхат</p>
+        <div class="adv-progress"><span style="width:${n * 4}%"></span></div><div class="adv-count">${n} / 25 күн</div></div>`;
+    }
+    function dayCard(slot, key, n) {
+      const d = DAYS[n - 1];
+      const done = slots[slot].done.has(n);
+      return `<button type="button" class="adv-card ${n === currentDay(key) ? 'is-current' : ''}" data-action="open" data-slot="${slot}" data-day="${n}">
+        <span class="adv-daypill">${n}-күн</span>
+        <span style="flex:1;min-width:0;"><b class="app-serif">${titleOf(d)}</b><span class="sub">${dateLabel(key, n)} • 2 қадам</span></span>
+        <span style="color:var(--app-primary);display:flex;">${done ? icons.check(18) : icons.chevronRight(18)}</span></button>`;
+    }
+    function planScreen(slot, key) {
+      const cur = currentDay(key);
+      let body;
+      if (key === 'calendar') {
+        body = `<div class="adv-grid">${DAYS.map((d, i) => {
+          const n = i + 1, done = slots[slot].done.has(n);
+          const cls = n === cur ? 'is-today' : n > cur ? 'is-future' : done ? 'is-done' : '';
+          const mark = n === cur ? 'Бүгін' : done ? icons.check(12) : '';
+          return `<button type="button" class="adv-tile ${cls}" data-action="open" data-slot="${slot}" data-day="${n}" aria-label="${n}-күн">${n}<small>${mark}</small></button>`;
+        }).join('')}</div>${dayCard(slot, key, cur)}`;
+      } else {
+        const from = Math.max(1, cur - 2);
+        const list = DAYS.map((d, i) => dayCard(slot, key, i + 1)).join('');
+        body = `<div class="app-serif adv-section">Кесте</div><div data-scroll-day="${from}">${list}</div>`;
+      }
+      return `${renderStatusBar()}${renderPlanAppBar({ planName: 'Жоспар мәліметтері', dayBadge: `${cur}-күн` })}
+        <div class="phone-scroll" style="padding:6px 16px 20px;">${planHero(slot)}${body}</div>
+        ${renderBottomCTA({ slot, label: 'Оқуды жалғастыру', action: 'open-current' })}`;
+    }
+    function videoBox(slot, d, shape) {
+      if (!d.video) {
+        const n = DAYS.indexOf(d) + 1;
+        return `<div class="adv-video ${shape}" style="cursor:default;">${ORN}<span class="soon">${n} желтоқсанда ашылады</span></div>`;
+      }
+      if (shape === 'tall') return `<div class="adv-video tall"><video poster="${COVER}" src="${d.video}" controls playsinline preload="none"></video></div>`;
+      return `<button type="button" class="adv-video wide" data-action="video" data-slot="${slot}" aria-label="Play video"><img src="${COVER}" alt=""><span class="play">${PLAY}</span></button>`;
+    }
+    function playerOverlay(slot, d) {
+      return `<div class="adv-player"><video poster="${COVER}" src="${d.video}" controls playsinline></video><button type="button" data-action="close-video" data-slot="${slot}">Жабу</button></div>`;
+    }
+    function verseBox(slot, d) {
+      return `<p class="adv-verse app-serif">${d.text}</p><div class="adv-ref">${d.ref}</div>
+        <button type="button" class="adv-link" data-action="chapter" data-slot="${slot}">Тарауды толық оқу</button>`;
+    }
+    function dayScreen(slot, key) {
+      const s = slots[slot], d = DAYS[s.day - 1];
+      const bar = `<div data-action="back" data-slot="${slot}" style="cursor:pointer;">${renderPlanAppBar({ planName: PLAN, dayBadge: `${s.day}/25 күн` })}</div>`;
+      const heading = d.title ? `<h3 class="adv-title app-serif">${d.title}</h3>` : '<div style="height:18px;"></div>';
+      if (key === 'calendar') {
+        return `${renderStatusBar()}${bar}<div class="phone-scroll" style="padding:8px 20px 24px;">${videoBox(slot, d, 'tall')}${heading}${verseBox(slot, d)}</div>
+          ${renderBottomCTA({ slot, label: 'Аяқталды', action: 'finish' })}`;
+      }
+      return `${renderStatusBar()}${bar}<div style="position:relative;flex:1;min-height:0;display:flex;">${renderTimeline({ slot, stepsCount: 2, activeIdx: s.step })}
+        <div class="phone-scroll" style="padding:14px 18px 24px 58px;">${s.step === 0 ? videoBox(slot, d, 'wide') + heading : verseBox(slot, d)}</div></div>
+        ${renderBottomCTA({ slot, label: s.step === 0 ? 'Аяқталды • Келесі' : 'Аяқталды', action: s.step === 0 ? 'next-step' : 'finish' })}`;
+    }
+
+    function renderSlot(slot) {
+      const key = state[slot], o = OPTIONS[key], el = $(`screen-${slot}`);
+      el.className = `phone-screen ${state.dark ? 'app-dark' : 'app-light'}`;
+      el.innerHTML = (state.screen === 'plan' ? planScreen(slot, key) : dayScreen(slot, key)) + (state.screen === 'day' && slots[slot].playing ? playerOverlay(slot, DAYS[slots[slot].day - 1]) : '') + (slots[slot].toast ? `<div class="kk-snackbar" role="status">${slots[slot].toast}</div>` : '');
+      slots[slot].toast = '';
+      const list = el.querySelector('[data-scroll-day]');
+      if (list) {
+        const target = list.children[Number(list.dataset.scrollDay) - 1], scroller = el.querySelector('.phone-scroll');
+        if (Number(list.dataset.scrollDay) > 1) scroller.scrollTop = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 8;
+      }
+      $(`title-${slot}`).innerHTML = `<span class="kk-dot" style="background:${o.dot}"></span><span>${o.label}</span>${o.rec ? '<span class="kk-rec-tag">Recommended</span>' : ''}`;
+      $(`notes-${slot}`).innerHTML = o.notes.map((n) => `<div>${n}</div>`).join('');
+      $(`select-${slot}`).innerHTML = keys.map((k) => `<option value="${k}" ${k === key ? 'selected' : ''}>${OPTIONS[k].label}</option>`).join('');
+    }
+
+    const SEGS = {
+      opt: { get: () => state.left, set: (v) => { state.left = v; resetSlot('left'); }, items: keys.map((k) => [k, OPTIONS[k].label + (OPTIONS[k].rec ? ' ★' : '')]) },
+      screen: { get: () => state.screen, set: (v) => { state.screen = v; }, items: [['plan', 'Plan'], ['day', 'Day']] },
+      today: { get: () => String(state.today), set: (v) => { state.today = Number(v); resetSlot('left'); resetSlot('right'); }, items: [['1', '1 Dec'], ['23', '23 Dec'], ['25', '25 Dec']] }
+    };
+    function renderAll() {
+      document.querySelectorAll('[data-seg]').forEach((box) => {
+        const seg = SEGS[box.dataset.seg];
+        box.innerHTML = seg.items.map(([v, l]) => `<button type="button" data-value="${v}" class="${v === seg.get() ? 'is-active' : ''}" aria-pressed="${v === seg.get()}">${l}</button>`).join('');
+      });
+      $('btn-theme').textContent = `App Theme: ${state.dark ? 'Dark' : 'Light'}`;
+      renderSlot('left'); renderSlot('right'); notifyHeight();
+    }
+
+    document.addEventListener('click', (e) => {
+      const segBtn = e.target.closest('[data-seg] button');
+      if (segBtn) { SEGS[segBtn.parentElement.dataset.seg].set(segBtn.dataset.value); renderAll(); return; }
+      const t = e.target.closest('[data-action]');
+      if (!t) return;
+      const slot = t.dataset.slot, s = slots[slot], key = state[slot];
+      if (t.dataset.action !== 'video') s.playing = false;
+      switch (t.dataset.action) {
+        case 'open': {
+          const n = Number(t.dataset.day);
+          if (key === 'calendar' && n > state.today) { s.toast = `Бұл күн ${n} желтоқсанда ашылады`; break; }
+          s.day = n; s.step = 0; state.screen = 'day'; break;
+        }
+        case 'open-current': s.day = currentDay(key); s.step = 0; state.screen = 'day'; break;
+        case 'back': state.screen = 'plan'; break;
+        case 'step': s.step = Number(t.dataset.stepIdx); break;
+        case 'next-step': s.step = 1; break;
+        case 'finish': s.done.add(s.day); state.screen = 'plan'; break;
+        case 'video': s.playing = true; break;
+        case 'close-video': s.playing = false; break;
+        case 'chapter': s.toast = 'Preview only: opens the full chapter'; break;
+      }
+      renderAll();
+      if (t.dataset.action === 'video') $(`screen-${slot}`).querySelector('.adv-player video').play().catch(() => {});
+    });
+    document.addEventListener('play', (e) => document.querySelectorAll('video').forEach((v) => { if (v !== e.target) v.pause(); }), true);
+    ['left', 'right'].forEach((slot) => { $(`select-${slot}`).onchange = (e) => { state[slot] = e.target.value; resetSlot(slot); renderAll(); }; resetSlot(slot); });
+    $('btn-theme').onclick = () => { state.dark = !state.dark; renderAll(); };
+    $('btn-copy-link').onclick = (e) => copyShareLink(e.currentTarget, { left: state.left, right: state.right, screen: state.screen, today: state.today, theme: state.dark ? 'dark' : 'light' });
+    $('btn-mobile-more').onclick = (e) => { const open = $('toolbar').classList.toggle('is-mobile-open'); e.currentTarget.setAttribute('aria-expanded', open); notifyHeight(); };
+
+    $('matrix-body').innerHTML = keys.map((k) => `<tr><td><strong>${OPTIONS[k].label}</strong></td><td>${OPTIONS[k].join}</td><td>${OPTIONS[k].work}</td></tr>`).join('');
+    $('matrix-cards').innerHTML = keys.map((k) => `<div class="kk-matrix-card ${OPTIONS[k].rec ? 'is-chosen' : ''}"><div class="kk-matrix-card-head"><span>${OPTIONS[k].label}</span>${OPTIONS[k].rec ? '<span class="kk-rec-tag">Recommended</span>' : ''}</div><div class="kk-matrix-kv"><strong>Joining on 23 December:</strong> ${OPTIONS[k].join}</div><div class="kk-matrix-kv"><strong>App work:</strong> ${OPTIONS[k].work}</div></div>`).join('');
+    renderAll();
+  </script>
+</body>
+</html>

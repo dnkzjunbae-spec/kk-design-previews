@@ -9,6 +9,20 @@
   },
   "previews": [
     {
+      "id": "262-advent-2026",
+      "slug": "262-advent-2026",
+      "title": "Advent 2026: 25 Days of Бата (#262)",
+      "trelloCard": "https://trello.com/c/V0IUZeaA/262-add-advent-2026-plans",
+      "trelloNumber": 262,
+      "recommendedOption": "Option A · Calendar with fixed December dates",
+      "mobileReady": true,
+      "screen": "PlanDetailScreen & PlanDayScreen",
+      "status": "in-review",
+      "updatedAt": "2026-12-23",
+      "path": "previews/262-advent-2026/",
+      "summary": "A 25-day Advent plan with a daily video, blessing and verse. Compares a dated calendar, a dated list, and the app as it works today, where day 1 is the day someone joins. Plays the real reels from kkitap.net; days 24 and 25 are not released yet."
+    },
+    {
       "id": "268-narsoz-plan",
       "slug": "268-narsoz-plan",
       "title": "NarSoz as a Daily Reading Plan: 24–30 December (#268)",
